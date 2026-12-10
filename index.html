@@ -1,0 +1,3099 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FleetControl Mairiporã & KMZ - Gestão de Frota, Rotas e Localidades</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <!-- Leaflet CSS & JS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- JSZip CDN para Leitura de Arquivos KMZ -->
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+
+    <!-- SheetJS CDN para Leitura de Arquivos Excel (.xlsx) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <!-- Supabase Client SDK para Banco de Dados em Nuvem -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #111827; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #374151; border-radius: 4px; }
+        .leaflet-popup-content-wrapper { background: #1e293b; color: #f8fafc; border: 1px solid #334155; border-radius: 12px; }
+        .leaflet-popup-tip { background: #1e293b; }
+    </style>
+</head>
+<body class="bg-slate-950 text-gray-100 min-h-screen flex flex-col font-sans antialiased selection:bg-brand-500 selection:text-white pb-16">
+
+    <!-- BARRA SUPERIOR / CABEÇALHO -->
+    <header class="bg-gray-900/95 backdrop-blur-md border-b border-gray-800 sticky top-0 z-30 shadow-lg">
+        <div class="max-w-7xl mx-auto px-3 py-2.5 sm:px-4 sm:py-3 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2.5">
+                    <div class="p-2 sm:p-2.5 bg-brand-500/10 border border-brand-500/20 text-brand-500 rounded-xl shrink-0">
+                        <i class="fa-solid fa-map-location-dot text-lg sm:text-xl"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="font-bold text-base sm:text-lg leading-tight text-white flex items-center gap-2 flex-wrap">
+                            <span>FleetControl Mairiporã</span>
+                            <span id="total-points-badge" class="text-[10px] sm:text-xs bg-brand-500/20 text-brand-400 font-semibold px-2 py-0.5 rounded-full border border-brand-500/30">
+                                0 pontos
+                            </span>
+                            <button type="button" onclick="manualCloudSync()" id="cloud-sync-badge" title="Clique para sincronizar manualmente com o Supabase" class="text-[10px] sm:text-xs bg-emerald-500/20 text-emerald-400 font-semibold px-2 py-0.5 rounded-full border border-emerald-500/30 flex items-center gap-1 cursor-pointer hover:opacity-80 transition">
+                                <i class="fa-solid fa-cloud text-[9px]"></i> Conectando...
+                            </button>
+                        </h1>
+                        <p class="text-[11px] sm:text-xs text-gray-400 truncate">Gestão de Frota, Combustível, Rotas & Localidades KMZ</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navegação Principal Móvel / Desktop -->
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 custom-scrollbar">
+                <button onclick="switchTab('gps')" id="nav-gps" class="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-brand-600 text-white shadow-lg shadow-brand-600/20 transition flex items-center gap-1.5 shrink-0 min-h-[42px]">
+                    <i class="fa-solid fa-route"></i> <span>GPS & Rotas</span>
+                </button>
+                <button onclick="switchTab('logs')" id="nav-logs" class="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-gray-800 text-gray-300 hover:bg-gray-700 transition flex items-center gap-1.5 shrink-0 min-h-[42px]">
+                    <i class="fa-solid fa-gas-pump"></i> <span>Histórico KM</span>
+                </button>
+                <button onclick="switchTab('locations')" id="nav-locations" class="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-gray-800 text-gray-300 hover:bg-gray-700 transition flex items-center gap-1.5 shrink-0 min-h-[42px]">
+                    <i class="fa-solid fa-earth-americas"></i> <span>Pontos & KMZ</span>
+                </button>
+                <button onclick="exportLogsToCSV()" class="px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1.5 shrink-0 min-h-[42px]" title="Exportar histórico de viagens/abastecimentos em CSV">
+                    <i class="fa-solid fa-file-csv text-sm"></i> <span class="hidden sm:inline">CSV Frota</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 md:p-6 space-y-4 sm:space-y-6">
+
+        <!-- ================= TAB 1: PAINEL GPS E MAPA DE MAIRIPORÃ ================= -->
+        <div id="tab-gps" class="space-y-4 sm:space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+
+                <!-- CARD RASTREAMENTO GPS EM TEMPO REAL (ESQUERDA) -->
+                <div class="lg:col-span-4 bg-gray-900 border border-gray-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-xl space-y-4">
+                    <div class="space-y-3.5">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-sm sm:text-base font-semibold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-location-arrow text-brand-500"></i> Rastreamento em Tempo Real
+                            </h2>
+                            <span id="gps-status" class="text-[11px] sm:text-xs px-2.5 py-0.5 rounded-full font-medium bg-gray-800 text-gray-400 border border-gray-700">
+                                Aguardando...
+                            </span>
+                        </div>
+
+                        <!-- Indicadores Numéricos do Percurso -->
+                        <div class="grid grid-cols-2 gap-2.5 pt-1">
+                            <div class="bg-gray-950 p-3 sm:p-4 rounded-xl border border-gray-800/80 text-center">
+                                <span class="text-[10px] sm:text-xs uppercase tracking-wider text-gray-400 font-semibold block mb-0.5">Percorrido</span>
+                                <div class="text-xl sm:text-2xl font-black text-brand-500 flex items-baseline justify-center gap-1">
+                                    <span id="gps-distance">0.00</span> <span class="text-[10px] sm:text-xs text-gray-400 font-normal">km</span>
+                                </div>
+                            </div>
+                            <div class="bg-gray-950 p-3 sm:p-4 rounded-xl border border-gray-800/80 text-center">
+                                <span class="text-[10px] sm:text-xs uppercase tracking-wider text-gray-400 font-semibold block mb-0.5">Tempo</span>
+                                <div class="text-xl sm:text-2xl font-black text-emerald-400 font-mono tracking-tight" id="gps-timer">
+                                    00:00:00
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Destino Alvo & Rota Calculada -->
+                        <div id="live-route-target-box" class="bg-brand-950/35 border border-brand-500/25 rounded-xl p-3 space-y-1.5 text-[11px] sm:text-xs">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-brand-300 font-semibold flex items-center gap-1.5">
+                                    <i class="fa-solid fa-flag-checkered text-rose-400"></i> Destino Escolhido:
+                                </span>
+                                <span id="live-route-eta" class="text-emerald-400 font-mono font-bold">--</span>
+                            </div>
+                            <p id="live-route-destination" class="text-gray-200 font-medium truncate">Nenhum destino selecionado</p>
+                            <div id="live-route-remaining-row" class="hidden pt-1 border-t border-brand-500/15 flex items-center justify-between text-[11px] text-gray-300">
+                                <span>Restante até o destino:</span>
+                                <strong id="live-route-remaining" class="text-amber-400 font-mono">--</strong>
+                            </div>
+                        </div>
+
+                        <!-- Informações Complementares -->
+                        <div class="bg-gray-950/60 rounded-xl p-3 border border-gray-800 text-[11px] sm:text-xs space-y-1.5 text-gray-400">
+                            <div class="flex justify-between"><span>Velocidade:</span> <strong id="gps-speed" class="text-gray-200">0 km/h</strong></div>
+                            <div class="flex justify-between"><span>Precisão Sinal:</span> <strong id="gps-accuracy" class="text-gray-200">--</strong></div>
+                            <div class="flex flex-col gap-1.5 pt-1.5 border-t border-gray-800/80">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-gray-400">Ponto de Partida Ativo:</span>
+                                    <button type="button" onclick="openQuickOriginEditor()" class="px-2 py-1 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 rounded-lg text-[10px] font-semibold transition flex items-center gap-1 cursor-pointer">
+                                        <i class="fa-solid fa-pen-to-square"></i> Editar Partida
+                                    </button>
+                                </div>
+                                <strong id="active-origin-display" class="text-emerald-400 font-medium leading-snug">DTI (Alameda Tibiriçá, 535, Centro - CEP: 07600-084)</strong>
+                                <span class="text-[10px] text-gray-500">Dica: você também pode arrastar o marcador verde no mapa.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botões de Ação do Rastreamento -->
+                    <div class="grid grid-cols-2 gap-2.5 pt-2">
+                        <button id="btn-start-gps" onclick="startTracking()" class="py-3 px-3 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 font-semibold text-white text-xs sm:text-sm rounded-xl transition flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-900/30 min-h-[48px]">
+                            <i class="fa-solid fa-play"></i> Iniciar
+                        </button>
+                        <button id="btn-stop-gps" onclick="stopTracking()" disabled class="py-3 px-3 bg-rose-600/50 hover:bg-rose-600 font-semibold text-white text-xs sm:text-sm rounded-xl transition flex items-center justify-center gap-1.5 opacity-50 cursor-not-allowed min-h-[48px]">
+                            <i class="fa-solid fa-stop"></i> Parar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- BANNER DE AVISO QUANDO ABERTO VIA WHATSAPP / ARQUIVO LOCAL -->
+                <div id="local-file-banner" class="hidden lg:col-span-12 bg-amber-500/10 border border-amber-500/30 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <div class="p-2 bg-amber-500/20 text-amber-400 rounded-xl shrink-0 mt-0.5">
+                            <i class="fa-solid fa-shield-halved text-base"></i>
+                        </div>
+                        <div class="text-xs text-gray-200 space-y-0.5">
+                            <p class="font-bold text-amber-400">Arquivo aberto localmente pelo WhatsApp (GPS bloqueado pelo Android/Chrome)</p>
+                            <p class="text-gray-300 leading-relaxed">Por segurança do celular, arquivos abertos via <code class="bg-gray-950 px-1.5 py-0.5 rounded text-amber-300">content://</code> não têm permissão de satélite. Você pode usar normalmente pelo <strong>KM do Painel</strong> ou publicar em um link HTTPS gratuito para liberar o GPS.</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="showHowToEnableGpsModal()" class="w-full sm:w-auto px-3.5 py-2 bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-xs rounded-xl transition shrink-0 min-h-[38px]">
+                        Como Liberar o GPS?
+                    </button>
+                </div>
+
+                <!-- CARD MAPA INTERATIVO E CALCULADORA DE DISTÂNCIA DE MAIRIPORÃ (DIREITA) -->
+                <div class="lg:col-span-8 bg-gray-900 border border-gray-800 rounded-2xl p-4 sm:p-5 flex flex-col space-y-3.5 shadow-xl">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-sm sm:text-base font-semibold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-calculator text-brand-500"></i> Calculadora de Rotas & Mapa Unificado
+                            </h2>
+                            <p class="text-[11px] sm:text-xs text-gray-400">Escolha pontos da Prefeitura, localidades importadas do KMZ ou busque por endereço/CEP</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <label class="inline-flex items-center gap-1.5 text-xs text-gray-300 bg-gray-950 border border-gray-800 px-2.5 py-1.5 rounded-lg cursor-pointer hover:border-brand-500/50 transition">
+                                <input type="checkbox" id="toggle-all-pins" onchange="toggleAllMapMarkers()" class="rounded text-brand-500 focus:ring-0 bg-gray-900 border-gray-700">
+                                <span>Exibir todos os pontos no mapa</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Formulário de Busca e Seleção por Secretaria / Pasta KMZ -->
+                    <div class="space-y-3">
+                        <!-- SELETOR DE ORIGEM (PONTO DE PARTIDA) -->
+                        <div id="origin-control-card" class="bg-gray-950/70 border border-gray-800/90 rounded-xl p-3 space-y-2.5 transition">
+                            <div class="flex items-center justify-between">
+                                <label class="text-[11px] sm:text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-circle-dot"></i> Ponto de Partida (Origem):
+                                </label>
+                                <span id="origin-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">DTI Padrão</span>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                                <button type="button" id="orig-btn-dti" onclick="setOriginMode('dti')" class="py-2 px-2 rounded-lg text-[11px] font-semibold bg-emerald-600 text-white border border-emerald-500 transition flex items-center justify-center gap-1.5 min-h-[38px]">
+                                    <i class="fa-solid fa-building"></i> DTI (535)
+                                </button>
+                                <button type="button" id="orig-btn-gps" onclick="setOriginMode('gps')" class="py-2 px-2 rounded-lg text-[11px] font-medium bg-gray-900 text-gray-300 hover:bg-gray-800 border border-gray-700 transition flex items-center justify-center gap-1.5 min-h-[38px]">
+                                    <i class="fa-solid fa-crosshairs"></i> Local Atual
+                                </button>
+                                <button type="button" id="orig-btn-prefeitura" onclick="setOriginMode('prefeitura')" class="py-2 px-2 rounded-lg text-[11px] font-medium bg-gray-900 text-gray-300 hover:bg-gray-800 border border-gray-700 transition flex items-center justify-center gap-1.5 min-h-[38px]">
+                                    <i class="fa-solid fa-map-pin"></i> Ponto / KMZ
+                                </button>
+                                <button type="button" id="orig-btn-custom" onclick="setOriginMode('custom')" class="py-2 px-2 rounded-lg text-[11px] font-medium bg-gray-900 text-gray-300 hover:bg-gray-800 border border-gray-700 transition flex items-center justify-center gap-1.5 min-h-[38px]">
+                                    <i class="fa-solid fa-pen"></i> Digitar
+                                </button>
+                            </div>
+
+                            <!-- Sub-campo: Ponto da Prefeitura / KMZ como Origem -->
+                            <div id="origin-prefeitura-box" class="hidden pt-1">
+                                <select id="origin-select" onchange="onOriginPrefeituraChange()" class="w-full bg-gray-900 border border-gray-700 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-emerald-500 min-h-[42px]">
+                                    <option value="">-- Selecione o Ponto de Partida (Prefeitura ou KMZ) --</option>
+                                </select>
+                            </div>
+
+                            <!-- Sub-campo: Endereço/CEP digitado como Origem -->
+                            <div id="origin-custom-box" class="hidden pt-1 flex gap-2">
+                                <input type="text" id="origin-custom-input" placeholder="Digite o endereço, CEP ou lat,lng de saída..." class="flex-1 bg-gray-900 border border-gray-700 rounded-xl py-2 px-3 text-xs text-gray-200 placeholder-gray-500 focus:outline-none focus:border-emerald-500 min-h-[42px]">
+                                <button type="button" id="btn-confirm-origin" onclick="resolveCustomOrigin()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-xl transition shrink-0 min-h-[42px]">
+                                    Definir
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- SELETOR DE DESTINO (CHEGADA) -->
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+                            <div class="md:col-span-12">
+                                <label class="block text-[11px] sm:text-xs font-medium text-brand-400 mb-1 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-flag-checkered"></i> Destino (Ponto Cadastrado, Localidade KMZ ou Endereço):
+                                </label>
+                                <select id="calc-select" onchange="onPrefeituraSelectChange()" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs sm:text-sm text-gray-200 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                                    <option value="">-- Escolha um Ponto Salvo / KMZ ou digite no campo abaixo --</option>
+                                </select>
+                            </div>
+                            <div class="md:col-span-8 relative">
+                                <input type="text" id="calc-address" oninput="onDestinationInputChange()" placeholder="Ou digite o destino, Endereço, CEP ou Coordenadas..." class="w-full bg-gray-950 border border-gray-800 rounded-xl py-2.5 pl-9 pr-3 text-xs sm:text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3 top-3.5 text-gray-500 text-xs sm:text-sm"></i>
+                            </div>
+                            <div class="md:col-span-4">
+                                <button id="btn-calc-dist" onclick="calculateDistance()" class="w-full h-full py-2.5 px-3 bg-brand-600 hover:bg-brand-500 text-white font-medium text-xs sm:text-sm rounded-xl transition flex items-center justify-center gap-2 shadow-md shadow-brand-900/30 min-h-[44px]">
+                                    <i class="fa-solid fa-route"></i> Calcular Rota
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Caixa com Resultado do Cálculo -->
+                    <div id="dist-result-box" class="hidden bg-brand-500/10 border border-brand-500/30 rounded-xl p-3 sm:p-4 text-xs sm:text-sm text-brand-300 space-y-2.5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-brand-500/20 pb-2 gap-1">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-route text-brand-400 text-sm sm:text-base"></i>
+                                <span class="font-medium text-gray-200">Trajetos Disponíveis:</span>
+                            </div>
+                            <strong id="calc-dist-val" class="text-sm sm:text-base text-emerald-400 font-bold">0.00 km</strong>
+                        </div>
+                        
+                        <!-- Lista de Opções de Rota para o Motorista -->
+                        <div id="route-options-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                            <!-- Preenchido dinamicamente com as opções de rota -->
+                        </div>
+                    </div>
+
+                    <!-- Elemento do Mapa Leaflet -->
+                    <div class="relative w-full h-[320px] sm:h-[390px] rounded-xl overflow-hidden border border-gray-800 z-0">
+                        <div id="map" class="w-full h-full bg-gray-950 relative z-0"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ================= TAB 2: LANÇAMENTOS E HISTÓRICO DE VIAGENS ================= -->
+        <div id="tab-logs" class="hidden space-y-4 sm:space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-rectangle-list text-brand-500"></i> Registro de Viagens & Abastecimento
+                    </h2>
+                    <p class="text-[11px] sm:text-xs text-gray-400">Controle simplificado de quilometragem, motorista, custos e médias</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="exportLogsToCSV()" class="px-3.5 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white font-medium text-xs sm:text-sm rounded-xl transition flex items-center justify-center gap-2 min-h-[44px]">
+                        <i class="fa-solid fa-file-csv"></i> Exportar CSV
+                    </button>
+                    <button onclick="openLogModal()" class="px-4 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-medium text-xs sm:text-sm rounded-xl transition flex items-center justify-center gap-2 shadow-lg shadow-brand-600/20 min-h-[44px]">
+                        <i class="fa-solid fa-plus"></i> Novo Lançamento
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabela e Visão Responsiva do Histórico -->
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden shadow-xl">
+                <div class="hidden md:block overflow-x-auto">
+                    <table class="w-full text-left text-xs text-gray-300">
+                        <thead class="bg-gray-950 text-gray-400 uppercase tracking-wider text-[11px] font-semibold border-b border-gray-800">
+                            <tr>
+                                <th class="p-3.5">Data / Hora</th>
+                                <th class="p-3.5">Motorista</th>
+                                <th class="p-3.5">Tipo</th>
+                                <th class="p-3.5">Destino / Local</th>
+                                <th class="p-3.5 text-right">Km Início</th>
+                                <th class="p-3.5 text-right">Km Fim</th>
+                                <th class="p-3.5 text-right">Km Rodado</th>
+                                <th class="p-3.5 text-right">Litros</th>
+                                <th class="p-3.5 text-right">Valor R$</th>
+                                <th class="p-3.5 text-center">Média (Km/L)</th>
+                                <th class="p-3.5 text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logs-table-body" class="divide-y divide-gray-800/60"></tbody>
+                    </table>
+                </div>
+
+                <!-- Visão em Cards para Dispositivos Móveis -->
+                <div id="logs-mobile-list" class="block md:hidden divide-y divide-gray-800/80"></div>
+            </div>
+        </div>
+
+        <!-- ================= TAB 3: CADASTRO, PONTOS DA PREFEITURA & LOCALIDADES KMZ ================= -->
+        <div id="tab-locations" class="hidden space-y-4 sm:space-y-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-earth-americas text-brand-500"></i> Base Unificada de Pontos & Localidades KMZ
+                    </h2>
+                    <p class="text-[11px] sm:text-xs text-gray-400">Importe arquivos .KMZ/.KML ou planilhas .XLSX, gerencie coordenadas exatas e exporte backups</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <input type="file" id="kmz-import-input" accept=".kmz,.kml" multiple class="hidden" onchange="handleKmzFiles(event.target.files)">
+                    <button onclick="document.getElementById('kmz-import-input').click()" class="px-3 py-2 bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold rounded-xl transition flex items-center justify-center gap-1.5 shadow-md shadow-brand-600/20 min-h-[40px]">
+                        <i class="fa-solid fa-file-zipper"></i> Importar KMZ / KML
+                    </button>
+
+                    <input type="file" id="import-excel-input" accept=".xlsx, .xls" class="hidden" onchange="handleExcelImport(event)">
+                    <button onclick="document.getElementById('import-excel-input').click()" class="px-3 py-2 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-medium rounded-xl transition flex items-center justify-center gap-1.5 min-h-[40px]">
+                        <i class="fa-solid fa-file-excel"></i> Excel (.xlsx)
+                    </button>
+
+                    <button onclick="openLocationModal()" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white text-xs font-medium rounded-xl border border-gray-700 transition flex items-center justify-center gap-1.5 min-h-[40px]">
+                        <i class="fa-solid fa-plus"></i> Novo Manual
+                    </button>
+
+                    <button onclick="exportLocationsCSV()" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-medium rounded-xl border border-gray-700 transition flex items-center justify-center gap-1.5 min-h-[40px]">
+                        <i class="fa-solid fa-table"></i> CSV
+                    </button>
+
+                    <button onclick="exportLocationsKML()" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-medium rounded-xl border border-gray-700 transition flex items-center justify-center gap-1.5 min-h-[40px]">
+                        <i class="fa-solid fa-globe"></i> Exportar KML
+                    </button>
+
+                    <button onclick="backupLocationsJSON()" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-medium rounded-xl border border-gray-700 transition flex items-center justify-center gap-1.5 min-h-[40px]">
+                        <i class="fa-solid fa-download"></i> Backup JSON
+                    </button>
+
+                    <input type="file" id="json-restore-input" accept=".json" class="hidden" onchange="restoreLocationsJSON(event)">
+                    <button onclick="document.getElementById('json-restore-input').click()" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-medium rounded-xl border border-gray-700 transition flex items-center justify-center gap-1.5 min-h-[40px]">
+                        <i class="fa-solid fa-upload"></i> Restaurar JSON
+                    </button>
+
+                    <button onclick="restoreDefaultLocations()" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-amber-400 text-xs font-medium rounded-xl border border-gray-700 transition flex items-center justify-center gap-1.5 min-h-[40px]" title="Restaurar pontos padrão da Prefeitura">
+                        <i class="fa-solid fa-rotate-left"></i> Padrão
+                    </button>
+                </div>
+            </div>
+
+            <!-- Área de Arrastar e Soltar Arquivos KMZ/KML -->
+            <div id="kmz-drop-zone" onclick="document.getElementById('kmz-import-input').click()" class="border-2 border-dashed border-gray-700 hover:border-brand-500 bg-gray-900/60 hover:bg-brand-500/5 rounded-2xl p-5 text-center cursor-pointer transition">
+                <p class="text-sm font-semibold text-gray-200 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-cloud-arrow-up text-brand-400 text-lg"></i>
+                    Arraste seus arquivos .KMZ ou .KML aqui (ou clique para selecionar)
+                </p>
+                <span class="text-xs text-gray-400 block mt-1">
+                    As coordenadas exatas (Latitude/Longitude) e pastas dos arquivos KMZ ficam salvas no Supabase e no cache local para cálculo instantâneo de rotas.
+                </span>
+            </div>
+
+            <!-- Filtro de Busca nos Pontos e por Pasta/Secretaria -->
+            <div class="bg-gray-900 p-3 sm:p-4 border border-gray-800 rounded-2xl grid grid-cols-1 md:grid-cols-12 gap-3">
+                <div class="md:col-span-8 relative">
+                    <input type="text" id="search-locations" onkeyup="filterLocationsTable()" placeholder="Buscar por Nome, Secretaria/Pasta, Endereço, Descrição ou CEP..." class="w-full bg-gray-950 border border-gray-800 rounded-xl py-2.5 pl-9 pr-3 text-xs sm:text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-3.5 text-gray-500 text-xs sm:text-sm"></i>
+                </div>
+                <div class="md:col-span-4">
+                    <select id="category-filter" onchange="filterLocationsTable()" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs sm:text-sm text-gray-200 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                        <option value="">Todas as Secretarias / Pastas KMZ</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Tabela dos Locais Responsiva -->
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden shadow-xl">
+                <div class="hidden md:block overflow-x-auto">
+                    <table class="w-full text-left text-xs text-gray-300">
+                        <thead class="bg-gray-950 text-gray-400 uppercase tracking-wider text-[11px] font-semibold border-b border-gray-800">
+                            <tr>
+                                <th class="p-3.5">Secretaria / Pasta</th>
+                                <th class="p-3.5">Local / Ponto</th>
+                                <th class="p-3.5">Endereço / Descrição</th>
+                                <th class="p-3.5">Coordenadas GPS</th>
+                                <th class="p-3.5">CEP / Origem</th>
+                                <th class="p-3.5 text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="locations-table-body" class="divide-y divide-gray-800/60"></tbody>
+                    </table>
+                </div>
+
+                <!-- Visão em Cards para Dispositivos Móveis -->
+                <div id="locations-mobile-list" class="block md:hidden divide-y divide-gray-800/80"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- BOTÃO FLUTUANTE VOLTAR AO TOPO -->
+    <button type="button" id="back-to-top" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="fixed bottom-5 right-5 z-40 px-3.5 py-2.5 bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold rounded-full shadow-lg shadow-brand-900/50 hidden items-center gap-1.5 transition">
+        <i class="fa-solid fa-arrow-up"></i> Topo
+    </button>
+
+    <!-- NOTIFICAÇÃO TOAST -->
+    <div id="toast-box" class="fixed bottom-5 left-5 z-50 bg-gray-900 border-l-4 border-emerald-500 text-gray-100 px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm font-medium opacity-0 pointer-events-none transition-all duration-300 translate-y-2"></div>
+
+    <!-- MODAL DE SELEÇÃO DE ENDEREÇO PRECISO -->
+    <div id="modal-address-picker" style="z-index: 999999 !important; position: fixed; inset: 0;" class="bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 hidden">
+        <div style="z-index: 1000000 !important;" class="bg-gray-900 border border-gray-800 rounded-2xl max-w-lg w-full p-4 sm:p-6 space-y-4 shadow-2xl relative max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+                <h3 id="address-picker-title" class="font-bold text-sm sm:text-base text-white flex items-center gap-2">
+                    <i class="fa-solid fa-location-crosshairs text-brand-500"></i> Confirme o Local Encontrado
+                </h3>
+                <button onclick="closeAddressPickerModal()" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <p id="address-picker-subtitle" class="text-xs text-gray-400">Clique no local correto para confirmar a coordenada:</p>
+            
+            <div id="address-candidates-list" class="space-y-2 overflow-y-auto custom-scrollbar pr-1 flex-1 max-h-[50vh]"></div>
+
+            <div class="flex justify-end pt-2 border-t border-gray-800">
+                <button type="button" onclick="closeAddressPickerModal()" class="w-full sm:w-auto px-4 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-medium rounded-xl transition min-h-[44px]">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE INÍCIO DE PERCURSO (KM INICIAL + DESTINO + LEITURA POR FOTO AI / OCR) -->
+    <div id="modal-start-km" style="z-index: 999999 !important; position: fixed; inset: 0;" class="bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 hidden">
+        <div style="z-index: 1000000 !important;" class="bg-gray-900 border border-gray-800 rounded-2xl max-w-md w-full p-4 sm:p-6 space-y-4 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+                <h3 class="font-bold text-sm sm:text-base text-white flex items-center gap-2">
+                    <i class="fa-solid fa-gauge-high text-emerald-400"></i> Informar KM Inicial do Veículo
+                </h3>
+                <button onclick="closeStartKmModal()" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            
+            <p class="text-xs text-gray-400">Confirme o destino (se desejar calcular a rota ao iniciar), informe o KM do painel ou tire uma foto:</p>
+
+            <form onsubmit="confirmStartTrackingWithKm(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-brand-300 mb-1">Destino da Rota (Opcional)</label>
+                    <input type="text" id="start-destination-input" placeholder="Ex: ESF Fernão Dias, Ponto KMZ ou endereço..." class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs sm:text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-brand-500 min-h-[42px]">
+                    <span id="start-origin-reminder" class="text-[11px] text-emerald-400 block mt-1 truncate">Partida: DTI (Alameda Tibiriçá, 535, Centro - CEP: 07600-084)</span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 mb-1">Nome do Motorista</label>
+                    <input type="text" id="start-driver-name" required placeholder="Digite o nome do motorista" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-3 text-sm text-gray-100 focus:outline-none focus:border-emerald-500 min-h-[44px]">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 mb-1">Quilometragem Inicial (KM Painel)</label>
+                    <div class="relative flex items-center">
+                        <input type="number" step="0.1" id="start-km-value" required placeholder="Ex: 85420.5" class="w-full bg-gray-950 border border-gray-800 rounded-xl py-3 pl-3 pr-28 text-base font-bold text-emerald-400 focus:outline-none focus:border-emerald-500 min-h-[48px]">
+                        <input type="file" id="start-km-photo" accept="image/*" capture="environment" class="hidden" onchange="processDashboardPhoto(event, 'start-km-value', 'start-ocr-status')">
+                        <button type="button" onclick="document.getElementById('start-km-photo').click()" class="absolute right-1.5 px-3 py-2 bg-brand-600 hover:bg-brand-500 text-white text-xs font-medium rounded-lg transition flex items-center gap-1.5 min-h-[38px]">
+                            <i class="fa-solid fa-camera"></i> Foto Painel
+                        </button>
+                    </div>
+                    <span id="start-ocr-status" class="text-[11px] text-gray-400 block mt-1"></span>
+                </div>
+
+                <div class="flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-3 border-t border-gray-800">
+                    <button type="button" onclick="closeStartKmModal()" class="w-full sm:w-auto px-4 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-medium rounded-xl transition min-h-[44px]">Cancelar</button>
+                    <button type="submit" class="w-full sm:w-auto px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl transition shadow-lg shadow-emerald-900/40 flex items-center justify-center gap-2 min-h-[44px]">
+                        <i class="fa-solid fa-play"></i> Confirmar & Iniciar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL DE FINALIZAÇÃO DE PERCURSO (KM FINAL COM LEITURA POR FOTO AI / OCR) -->
+    <div id="modal-stop-km" style="z-index: 999999 !important; position: fixed; inset: 0;" class="bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 hidden">
+        <div style="z-index: 1000000 !important;" class="bg-gray-900 border border-gray-800 rounded-2xl max-w-md w-full p-4 sm:p-6 space-y-4 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+                <h3 class="font-bold text-sm sm:text-base text-white flex items-center gap-2">
+                    <i class="fa-solid fa-flag-checkered text-rose-500"></i> Informar KM Final do Veículo
+                </h3>
+                <button onclick="closeStopKmModal()" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <div class="bg-gray-950 p-3 sm:p-3.5 rounded-xl border border-gray-800 space-y-2 text-xs">
+                <div class="flex justify-between text-gray-300">
+                    <span>KM Inicial:</span>
+                    <strong id="summary-km-start" class="text-emerald-400 font-mono">--</strong>
+                </div>
+                <div class="flex justify-between text-gray-300">
+                    <span>Percorrido GPS:</span>
+                    <strong id="summary-km-gps" class="text-brand-400 font-mono">0.00 km</strong>
+                </div>
+                <div class="border-t border-gray-800 pt-2 flex justify-between items-center">
+                    <span class="font-semibold text-gray-200">Total Percorrido:</span>
+                    <span id="trip-total-calculated" class="text-xl sm:text-2xl font-black text-emerald-400 font-mono">0.00 km</span>
+                </div>
+            </div>
+
+            <form onsubmit="confirmStopTrackingWithKm(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 mb-1">Quilometragem Final (KM Painel)</label>
+                    <div class="relative flex items-center">
+                        <input type="number" step="0.1" id="stop-km-value" required oninput="calculateTripDifference()" placeholder="Ex: 85450.2" class="w-full bg-gray-950 border border-gray-800 rounded-xl py-3 pl-3 pr-28 text-base font-bold text-rose-400 focus:outline-none focus:border-rose-500 min-h-[48px]">
+                        <input type="file" id="stop-km-photo" accept="image/*" capture="environment" class="hidden" onchange="processDashboardPhoto(event, 'stop-km-value', 'stop-ocr-status', calculateTripDifference)">
+                        <button type="button" onclick="document.getElementById('stop-km-photo').click()" class="absolute right-1.5 px-3 py-2 bg-brand-600 hover:bg-brand-500 text-white text-xs font-medium rounded-lg transition flex items-center gap-1.5 min-h-[38px]">
+                            <i class="fa-solid fa-camera"></i> Foto Painel
+                        </button>
+                    </div>
+                    <span id="stop-ocr-status" class="text-[11px] text-gray-400 block mt-1"></span>
+                </div>
+
+                <div class="flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-3 border-t border-gray-800">
+                    <button type="button" onclick="closeStopKmModal()" class="w-full sm:w-auto px-4 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-medium rounded-xl transition min-h-[44px]">Cancelar</button>
+                    <button type="submit" class="w-full sm:w-auto px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl transition shadow-lg shadow-rose-900/40 flex items-center justify-center gap-2 min-h-[44px]">
+                        <i class="fa-solid fa-check"></i> Finalizar & Salvar Trajeto
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL DE AVISO / ERRO DE GPS PERSONALIZADO -->
+    <div id="modal-gps-error" style="z-index: 999999 !important; position: fixed; inset: 0;" class="bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 hidden">
+        <div style="z-index: 1000000 !important;" class="bg-gray-900 border border-amber-500/30 rounded-2xl max-w-md w-full p-4 sm:p-6 space-y-4 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center gap-3 border-b border-gray-800 pb-3">
+                <div class="p-2.5 bg-amber-500/10 text-amber-400 rounded-xl shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-sm sm:text-base text-white">Aviso do Sistema</h3>
+                    <p class="text-[11px] sm:text-xs text-gray-400">Navegador ou arquivo local</p>
+                </div>
+            </div>
+            
+            <div id="gps-error-message" class="text-xs text-gray-300 space-y-2 leading-relaxed"></div>
+
+            <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-3 border-t border-gray-800">
+                <button type="button" onclick="closeGpsErrorModal()" class="w-full sm:w-auto px-4 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-semibold rounded-xl transition min-h-[44px]">Fechar</button>
+                <button type="button" onclick="startManualKmTracking()" class="w-full sm:w-auto px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl transition shadow-lg shadow-emerald-900/30 flex items-center justify-center gap-1.5 min-h-[44px]">
+                    <i class="fa-solid fa-gauge-high"></i> Continuar sem GPS (Usar KM)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE LANÇAMENTO (VIAGEM / ABASTECIMENTO) -->
+    <div id="modal-log" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden">
+        <div class="bg-gray-900 border border-gray-800 rounded-2xl max-w-lg w-full p-4 sm:p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+                <h3 id="modal-log-title" class="font-bold text-sm sm:text-base text-white">Novo Lançamento</h3>
+                <button onclick="closeLogModal()" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <form id="form-log" onsubmit="saveLog(event)" class="space-y-3.5">
+                <input type="hidden" id="log-id">
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-400 mb-1">Data e Hora</label>
+                        <input type="datetime-local" id="log-datetime" required class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-400 mb-1">Motorista</label>
+                        <input type="text" id="log-driver" required placeholder="Nome do Motorista" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-400 mb-1">Tipo de Registro</label>
+                        <select id="log-type" onchange="toggleLogTypeFields()" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                            <option value="Viagem">Viagem / Trajeto</option>
+                            <option value="Abastecimento">Abastecimento</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-400 mb-1">Local / Destino</label>
+                        <input type="text" id="trip-destination" placeholder="Endereço ou Prédio" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 sm:gap-3">
+                    <div>
+                        <label class="block text-[11px] sm:text-xs font-medium text-gray-400 mb-1">Km Início</label>
+                        <input type="number" step="0.1" id="log-km-start" oninput="calcKmDiff()" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] sm:text-xs font-medium text-gray-400 mb-1">Km Fim</label>
+                        <input type="number" step="0.1" id="log-km-end" oninput="calcKmDiff()" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] sm:text-xs font-medium text-gray-400 mb-1">Km Rodado</label>
+                        <input type="number" step="0.1" id="log-km-diff" readonly class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-brand-400 font-bold min-h-[44px]">
+                    </div>
+                </div>
+
+                <!-- Campos específicos de abastecimento -->
+                <div id="fuel-fields" class="grid grid-cols-2 gap-3 hidden border-t border-gray-800 pt-3">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-400 mb-1">Litros Abastecidos</label>
+                        <input type="number" step="0.01" id="log-liters" placeholder="Ex: 40.5" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-400 mb-1">Valor Total (R$)</label>
+                        <input type="number" step="0.01" id="log-price" placeholder="Ex: 220.00" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-gray-400 mb-1">Observações / Detalhes</label>
+                    <textarea id="log-notes" rows="2" placeholder="Informações adicionais..." class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-brand-500"></textarea>
+                </div>
+
+                <div class="flex flex-col-reverse sm:flex-row justify-end gap-2.5 border-t border-gray-800 pt-3">
+                    <button type="button" onclick="closeLogModal()" class="w-full sm:w-auto px-4 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-medium rounded-xl transition min-h-[44px]">Cancelar</button>
+                    <button type="submit" class="w-full sm:w-auto px-5 py-2.5 bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold rounded-xl transition min-h-[44px]">Salvar Registro</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL DE CADASTRO / EDIÇÃO DE LOCAIS E COORDENADAS KMZ -->
+    <div id="modal-location" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden">
+        <div class="bg-gray-900 border border-gray-800 rounded-2xl max-w-lg w-full p-4 sm:p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+                <h3 id="modal-loc-title" class="font-bold text-sm sm:text-base text-white">Cadastrar / Editar Localidade</h3>
+                <button onclick="closeLocationModal()" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <form id="form-location" onsubmit="saveLocation(event)" class="space-y-3.5">
+                <input type="hidden" id="loc-id">
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-400 mb-1">Secretaria / Pasta KMZ *</label>
+                        <input type="text" id="loc-secretaria" required placeholder="Ex: SAÚDE, ESCOLAS, KMZ..." class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-400 mb-1">Nome do Local / Ponto *</label>
+                        <input type="text" id="loc-name" required placeholder="Ex: UBS Centro" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-medium text-gray-400 mb-1">Endereço (Rua/Av)</label>
+                        <input type="text" id="loc-address" placeholder="Nome do Logradouro" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-400 mb-1">Número</label>
+                        <input type="text" id="loc-number" placeholder="Ex: 100 ou SN" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-400 mb-1">Bairro</label>
+                        <input type="text" id="loc-neighborhood" placeholder="Bairro" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-400 mb-1">CEP</label>
+                        <input type="text" id="loc-cep" placeholder="07600-000" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-400 mb-1">Telefone</label>
+                        <input type="text" id="loc-phone" placeholder="11 4419-0000" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                    </div>
+                </div>
+
+                <!-- Coordenadas Exatas (vindas do KMZ ou inseridas manualmente) -->
+                <div class="grid grid-cols-2 gap-3 bg-gray-950/80 p-3 rounded-xl border border-gray-800">
+                    <div>
+                        <label class="block text-xs font-medium text-emerald-400 mb-1">Latitude (Opcional / KMZ)</label>
+                        <input type="text" id="loc-lat" placeholder="-23.318500" class="w-full bg-gray-900 border border-gray-700 rounded-xl p-2 text-xs text-gray-200 font-mono focus:outline-none focus:border-emerald-500 min-h-[40px]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-emerald-400 mb-1">Longitude (Opcional / KMZ)</label>
+                        <input type="text" id="loc-lng" placeholder="-46.586700" class="w-full bg-gray-900 border border-gray-700 rounded-xl p-2 text-xs text-gray-200 font-mono focus:outline-none focus:border-emerald-500 min-h-[40px]">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-gray-400 mb-1">Descrição / Observações KMZ</label>
+                    <textarea id="loc-description" rows="2" placeholder="Detalhes adicionais importados do KMZ ou observações..." class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-brand-500"></textarea>
+                </div>
+
+                <div class="flex flex-col-reverse sm:flex-row justify-end gap-2.5 border-t border-gray-800 pt-3">
+                    <button type="button" onclick="closeLocationModal()" class="w-full sm:w-auto px-4 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-medium rounded-xl transition min-h-[44px]">Cancelar</button>
+                    <button type="submit" class="w-full sm:w-auto px-5 py-2.5 bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold rounded-xl transition min-h-[44px]">Salvar Localidade</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SCRIPT DE LÓGICA UNIFICADA -->
+    <script>
+        // --- CONFIGURAÇÃO ISOLADA DO SUPABASE ---
+        const SUPABASE_URL = "https://nuxvekjymquyyhxrkkez.supabase.co";
+        const SUPABASE_ANON_KEY = "sb_publishable_JM8KrC9xBulak96363DPSg_aihmnqP2";
+        const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // --- BASE DE DADOS OFICIAL DE PONTOS DA PREFEITURA DE MAIRIPORÃ ---
+        const DEFAULT_LOCATIONS = [
+            { secretaria: "DTI", name: "DTI - SEDE DA TECNOLOGIA", address: "ALAMEDA TIBIRIÇA", number: "535", neighborhood: "CENTRO", cepFormatted: "07600-084", phone: "1146049000", lat: -23.3224, lng: -46.5892, description: "Sede do Departamento de Tecnologia da Informação" },
+            { secretaria: "SAÚDE", name: "ESF FERNÃO DIAS", address: "ALZIRA FERREIRA CAMPOS", number: "480", neighborhood: "MOINHO", cepFormatted: "07600-421", phone: "1144190823" },
+            { secretaria: "SAÚDE", name: "ESF CACEIA", address: "ANTONIO DO ESPIRITO SANTO", number: "SN", neighborhood: "CACEIA", cepFormatted: "07604-645", phone: "1144847030" },
+            { secretaria: "SAÚDE", name: "ESF CARAGUATÁ", address: "DUILIO LORENZI", number: "27", neighborhood: "CARAGUATA", cepFormatted: "07621-500", phone: "1144850549" },
+            { secretaria: "SEGURANÇA", name: "GGIM - TERRA PRETA", address: "JOAO PEDRO MIZIARA", number: "20", neighborhood: "TERRA PRETA", cepFormatted: "07661-505", phone: "1144861989" },
+            { secretaria: "SAÚDE", name: "ESF GUAVIRUTUVA", address: "JOSE GONCALVES", number: "SN", neighborhood: "GUAVIRUTUVA", cepFormatted: "07600-000", phone: "1144192184" },
+            { secretaria: "SAÚDE", name: "ESF TAPERA GRANDE", address: "MARIO ROMEIRO,VER", number: "SN", neighborhood: "PIRUCAIA", cepFormatted: "07638-010", phone: "1144834346" },
+            { secretaria: "SAÚDE", name: "ESF RIO ACIMA", address: "MUNICIPAL SANTO ANTONIO", number: "60", neighborhood: "RIO ACIMA", cepFormatted: "07631-315", phone: "1144190844" },
+            { secretaria: "SEGURANÇA", name: "SECRETARIA DE SEGURANÇA", address: "ALIPIO LEME", number: "308", neighborhood: "OLHO DAGUA", cepFormatted: "07601-100", phone: "1146044551" },
+            { secretaria: "SAÚDE", name: "ESF BARREIRO", address: "CELESTINO A TREVISAN,PE", number: "1500", neighborhood: "JD FERNAO DIAS", cepFormatted: "07611-425", phone: "1144196688" },
+            { secretaria: "SAÚDE", name: "ALMOXARIFADO DE MEDICAMENTOS", address: "JOSÉ SALOMÃO CHAMA", number: "850", neighborhood: "BARREIRO", cepFormatted: "07611-220", phone: "1144193628" },
+            { secretaria: "EDUCAÇÃO", name: "EM TAKAMISHI", address: "ANJO GABRIEL", number: "541", neighborhood: "CANJICA", cepFormatted: "07659-510", phone: "1144834392" },
+            { secretaria: "EDUCAÇÃO", name: "CEM ANADIR", address: "ANJO GABRIEL", number: "57", neighborhood: "CANJICA", cepFormatted: "07659-510", phone: "1146045161" }
+        ];
+
+        // --- ORIGEM PADRÃO: DTI MAIRIPORÃ ---
+        const DTI_DEFAULT = {
+            name: "DTI (Alameda Tibiriçá, 535, Centro - CEP: 07600-084)",
+            shortName: "DTI - Alameda Tibiriçá, 535",
+            address: "Alameda Tibiriçá, 535, Centro, Mairiporã - SP",
+            cep: "07600-084",
+            lat: -23.3224,
+            lng: -46.5892
+        };
+
+        let activeOrigin = { ...DTI_DEFAULT };
+        let originMode = 'dti';
+
+        // --- DESTINO ATIVO PARA ROTA / RASTREAMENTO ---
+        let activeDestination = null; // { name, shortName, lat, lng, distanceKm, durationMin }
+
+        // --- ESTADOS DA APLICAÇÃO ---
+        let locations = [];
+        let logs = [];
+        let map = null;
+        let dtiMarker = null;
+        let destinationMarker = null;
+        let allPointsLayer = null;
+        let routePolylines = [];
+        let availableRoutes = [];
+        let selectedRouteIndex = 0;
+        let currentPosition = { lat: DTI_DEFAULT.lat, lng: DTI_DEFAULT.lng };
+        let userMarker = null;
+        
+        // Estado do GPS Rastreamento
+        let trackingWatchId = null;
+        let trackingStartTime = null;
+        let trackingTimerInterval = null;
+        let trackedPath = [];
+        let totalTrackedDistanceKm = 0;
+        let trackedPolyline = null;
+        let isManualKmMode = false;
+
+        let tripStartKm = null;
+        let tripEndKm = null;
+        let tripDriverName = "";
+
+        // NOTIFICAÇÃO TOAST
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast-box');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.style.borderLeftColor = isError ? '#ef4444' : '#10b981';
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+            }, 3500);
+        }
+
+        // INICIALIZAÇÃO DA PÁGINA
+        window.onload = async function() {
+            await loadLocations();
+            await loadLogs();
+            updatePointsBadge();
+            updateCategoryFilterDropdown();
+            populatePrefeituraDropdown();
+            renderLocationsTable();
+            renderLogsTable();
+            setDefaultDate();
+            checkLocalProtocolRestriction();
+            setupDragAndDropKmz();
+            updateLiveRouteSummaryUI();
+            
+            window.addEventListener('scroll', () => {
+                const btn = document.getElementById('back-to-top');
+                if (window.scrollY > 250) {
+                    btn.classList.remove('hidden');
+                    btn.classList.add('inline-flex');
+                } else {
+                    btn.classList.add('hidden');
+                    btn.classList.remove('inline-flex');
+                }
+            });
+
+            setTimeout(initMap, 200);
+        };
+
+        function updatePointsBadge() {
+            const badge = document.getElementById('total-points-badge');
+            if (badge) {
+                badge.textContent = `${locations.length} ponto${locations.length === 1 ? '' : 's'}`;
+            }
+        }
+
+        function isOpenedLocally() {
+            return window.location.protocol === 'content:' || window.location.protocol === 'file:';
+        }
+
+        function checkLocalProtocolRestriction() {
+            if (isOpenedLocally()) {
+                const banner = document.getElementById('local-file-banner');
+                if (banner) banner.classList.remove('hidden');
+            }
+        }
+
+        function setCloudStatus(status, detail = '') {
+            const badge = document.getElementById('cloud-sync-badge');
+            if (!badge) return;
+            if (status === 'syncing') {
+                badge.className = "text-[10px] sm:text-xs bg-amber-500/20 text-amber-400 font-semibold px-2 py-0.5 rounded-full border border-amber-500/30 flex items-center gap-1 cursor-pointer";
+                badge.innerHTML = `<i class="fa-solid fa-rotate fa-spin text-[9px]"></i> Sincronizando...`;
+            } else if (status === 'online') {
+                badge.className = "text-[10px] sm:text-xs bg-emerald-500/20 text-emerald-400 font-semibold px-2 py-0.5 rounded-full border border-emerald-500/30 flex items-center gap-1 cursor-pointer hover:opacity-80 transition";
+                badge.innerHTML = `<i class="fa-solid fa-cloud-check text-[9px]"></i> Nuvem Conectada`;
+            } else {
+                badge.className = "text-[10px] sm:text-xs bg-rose-500/20 text-rose-400 font-semibold px-2 py-0.5 rounded-full border border-rose-500/30 flex items-center gap-1 cursor-pointer hover:opacity-80 transition";
+                badge.innerHTML = `<i class="fa-solid fa-cloud-slash text-[9px]"></i> Modo Local${detail ? ' (' + detail + ')' : ''}`;
+            }
+        }
+
+        async function manualCloudSync() {
+            showToast("Sincronizando base de pontos e histórico com o Supabase...");
+            await syncAllLocationsToCloud(true);
+            await loadLogs();
+            renderLogsTable();
+        }
+
+        function showHowToEnableGpsModal() {
+            showGpsError(`
+                <div class="space-y-2.5">
+                    <p><strong class="text-amber-400">Por que o GPS não ativa neste arquivo?</strong><br>
+                    Quando aberto diretamente pelo WhatsApp (<code class="bg-gray-950 px-1.5 py-0.5 rounded text-amber-300">content://</code>), o navegador bloqueia o GPS por regra de segurança.</p>
+                    <p><strong class="text-emerald-400">2 Formas de Resolver:</strong></p>
+                    <ul class="list-disc pl-4 space-y-1.5 text-gray-300">
+                        <li><strong>Opção 1 (Imediata):</strong> Use o botão <strong>Iniciar</strong> normalmente! O app registra o <strong>KM Inicial e Final</strong> (inclusive lendo a foto do painel) e calcula rotas exatas usando as coordenadas do KMZ ou endereços.</li>
+                        <li><strong>Opção 2 (GPS ao vivo):</strong> Hospede este arquivo HTML em um link HTTPS gratuito (como GitHub Pages ou Vercel).</li>
+                    </ul>
+                </div>
+            `);
+        }
+
+        // ALTERNÂNCIA DE ABAS
+        function switchTab(tabName) {
+            const tabs = ['gps', 'logs', 'locations'];
+            tabs.forEach(tab => {
+                const contentEl = document.getElementById(`tab-${tab}`);
+                const navBtn = document.getElementById(`nav-${tab}`);
+                
+                if (tab === tabName) {
+                    if (contentEl) contentEl.classList.remove('hidden');
+                    if (navBtn) {
+                        navBtn.className = "px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-brand-600 text-white shadow-lg shadow-brand-600/20 transition flex items-center gap-1.5 shrink-0 min-h-[42px]";
+                    }
+                } else {
+                    if (contentEl) contentEl.classList.add('hidden');
+                    if (navBtn) {
+                        navBtn.className = "px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-gray-800 text-gray-300 hover:bg-gray-700 transition flex items-center gap-1.5 shrink-0 min-h-[42px]";
+                    }
+                }
+            });
+
+            if (tabName === 'gps' && map) {
+                setTimeout(() => {
+                    map.invalidateSize();
+                }, 150);
+            }
+        }
+
+        // --- ATALHO PARA EDITAR PONTO DE PARTIDA NO CARD DE RASTREAMENTO ---
+        function openQuickOriginEditor() {
+            switchTab('gps');
+            const card = document.getElementById('origin-control-card');
+            if (card) {
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                card.classList.add('ring-2', 'ring-emerald-400');
+                setTimeout(() => card.classList.remove('ring-2', 'ring-emerald-400'), 1800);
+            }
+            if (originMode === 'custom') {
+                setTimeout(() => document.getElementById('origin-custom-input')?.focus(), 250);
+            } else if (originMode === 'prefeitura') {
+                setTimeout(() => document.getElementById('origin-select')?.focus(), 250);
+            }
+        }
+
+        function onDestinationInputChange() {
+            const val = document.getElementById('calc-address').value.trim();
+            if (!val) {
+                activeDestination = null;
+                updateLiveRouteSummaryUI();
+            } else {
+                const label = val.split(',')[0];
+                if (!activeDestination || activeDestination.rawQuery !== val) {
+                    activeDestination = {
+                        name: val,
+                        shortName: label,
+                        rawQuery: val,
+                        lat: activeDestination?.lat,
+                        lng: activeDestination?.lng,
+                        distanceKm: null,
+                        durationMin: null
+                    };
+                    updateLiveRouteSummaryUI();
+                }
+            }
+        }
+
+        function updateLiveRouteSummaryUI(currentLat = null, currentLng = null) {
+            const destEl = document.getElementById('live-route-destination');
+            const etaEl = document.getElementById('live-route-eta');
+            const remRow = document.getElementById('live-route-remaining-row');
+            const remVal = document.getElementById('live-route-remaining');
+
+            if (!destEl || !etaEl) return;
+
+            if (!activeDestination || !activeDestination.name) {
+                destEl.textContent = "Nenhum destino selecionado";
+                destEl.className = "text-gray-400 italic truncate";
+                etaEl.textContent = "--";
+                if (remRow) remRow.classList.add('hidden');
+                return;
+            }
+
+            destEl.textContent = activeDestination.shortName || activeDestination.name;
+            destEl.className = "text-gray-100 font-semibold truncate";
+
+            if (activeDestination.distanceKm !== undefined && activeDestination.distanceKm !== null) {
+                const mins = activeDestination.durationMin ? ` (~${activeDestination.durationMin} min)` : '';
+                etaEl.textContent = `${Number(activeDestination.distanceKm).toFixed(2)} km${mins}`;
+            } else {
+                etaEl.textContent = "Calcula ao iniciar";
+            }
+
+            if (
+                remRow && remVal &&
+                currentLat !== null && currentLng !== null &&
+                activeDestination.lat !== undefined && activeDestination.lng !== undefined &&
+                !isNaN(activeDestination.lat) && !isNaN(activeDestination.lng)
+            ) {
+                const straightRem = calculateHaversineDistance(currentLat, currentLng, activeDestination.lat, activeDestination.lng);
+                remRow.classList.remove('hidden');
+                remVal.textContent = `~${straightRem.toFixed(2)} km`;
+            } else if (remRow) {
+                remRow.classList.add('hidden');
+            }
+        }
+
+        // --- IMPORTAÇÃO E PARSER DE ARQUIVOS KMZ / KML ---
+        function setupDragAndDropKmz() {
+            const dz = document.getElementById('kmz-drop-zone');
+            if (!dz) return;
+            ['dragenter', 'dragover'].forEach(evt => {
+                dz.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    dz.classList.add('border-brand-500', 'bg-brand-500/10');
+                });
+            });
+            ['dragleave', 'drop'].forEach(evt => {
+                dz.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    dz.classList.remove('border-brand-500', 'bg-brand-500/10');
+                });
+            });
+            dz.addEventListener('drop', async (e) => {
+                if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                    await handleKmzFiles(e.dataTransfer.files);
+                }
+            });
+        }
+
+        async function handleKmzFiles(fileList) {
+            if (!fileList || fileList.length === 0) return;
+            let addedCount = 0;
+            let duplicateCount = 0;
+
+            for (const file of fileList) {
+                const fileName = file.name;
+                const ext = fileName.split('.').pop().toLowerCase();
+
+                try {
+                    let kmlText = '';
+                    if (ext === 'kmz') {
+                        if (typeof JSZip === 'undefined') {
+                            showToast('Biblioteca JSZip indisponível offline. Use arquivo .kml ou conecte-se à internet.', true);
+                            continue;
+                        }
+                        const zip = await JSZip.loadAsync(file);
+                        let kmlEntry = zip.file('doc.kml');
+                        if (!kmlEntry) {
+                            const kmlFiles = Object.keys(zip.files).filter(name => name.toLowerCase().endsWith('.kml'));
+                            if (kmlFiles.length > 0) kmlEntry = zip.file(kmlFiles[0]);
+                        }
+                        if (!kmlEntry) {
+                            showToast(`Nenhum KML encontrado dentro de ${fileName}`, true);
+                            continue;
+                        }
+                        kmlText = await kmlEntry.async('text');
+                    } else if (ext === 'kml') {
+                        kmlText = await file.text();
+                    } else {
+                        continue;
+                    }
+
+                    const extracted = parseKMLToFleetLocations(kmlText, fileName);
+                    for (const item of extracted) {
+                        const exists = locations.some(loc =>
+                            loc.name.trim().toLowerCase() === item.name.trim().toLowerCase() &&
+                            loc.lat !== undefined && loc.lng !== undefined &&
+                            Math.abs(loc.lat - item.lat) < 0.00001 &&
+                            Math.abs(loc.lng - item.lng) < 0.00001
+                        );
+
+                        if (!exists) {
+                            locations.push(item);
+                            addedCount++;
+                        } else {
+                            duplicateCount++;
+                        }
+                    }
+                } catch (err) {
+                    console.error(err);
+                    showToast(`Erro ao processar ${fileName}`, true);
+                }
+            }
+
+            if (addedCount > 0) {
+                await saveLocations();
+                updatePointsBadge();
+                updateCategoryFilterDropdown();
+                populatePrefeituraDropdown();
+                renderLocationsTable();
+                if (document.getElementById('toggle-all-pins')?.checked) {
+                    toggleAllMapMarkers();
+                }
+                showToast(`${addedCount} localidade(s) KMZ importada(s)!${duplicateCount ? ` (${duplicateCount} duplicada(s) ignorada(s))` : ''}`);
+            } else if (duplicateCount > 0) {
+                showToast(`Todas as ${duplicateCount} localidades já estavam na base.`);
+            } else {
+                showToast('Nenhuma coordenada válida encontrada no arquivo KMZ/KML.', true);
+            }
+
+            const inputEl = document.getElementById('kmz-import-input');
+            if (inputEl) inputEl.value = '';
+        }
+
+        function parseKMLToFleetLocations(kmlString, sourceFile) {
+            const parser = new DOMParser();
+            const xml = parser.parseFromString(kmlString, 'text/xml');
+            const placemarks = xml.getElementsByTagName('Placemark');
+            const results = [];
+
+            for (let i = 0; i < placemarks.length; i++) {
+                const pm = placemarks[i];
+                const nameEl = pm.getElementsByTagName('name')[0];
+                const descEl = pm.getElementsByTagName('description')[0];
+
+                let folderName = sourceFile.replace(/\.(kmz|kml)$/i, '').toUpperCase();
+                let parent = pm.parentElement;
+                while (parent) {
+                    if (parent.tagName === 'Folder') {
+                        const fName = parent.getElementsByTagName('name')[0];
+                        if (fName && fName.textContent.trim()) {
+                            folderName = fName.textContent.trim().toUpperCase();
+                            break;
+                        }
+                    }
+                    parent = parent.parentElement;
+                }
+
+                const coordsEl = pm.getElementsByTagName('coordinates')[0];
+                if (!coordsEl) continue;
+
+                const rawCoords = coordsEl.textContent.trim().split(/\s+/);
+                let sumLat = 0, sumLng = 0, validPts = 0;
+
+                for (const tuple of rawCoords) {
+                    const parts = tuple.split(',');
+                    if (parts.length >= 2) {
+                        const lng = parseFloat(parts[0]);
+                        const lat = parseFloat(parts[1]);
+                        if (!isNaN(lat) && !isNaN(lng)) {
+                            sumLat += lat;
+                            sumLng += lng;
+                            validPts++;
+                        }
+                    }
+                }
+
+                if (validPts === 0) continue;
+
+                const cleanDesc = descEl
+                    ? descEl.textContent.replace(/<[^>]*>?/gm, ' ').replace(/\s+/g, ' ').trim()
+                    : '';
+
+                results.push({
+                    secretaria: folderName,
+                    name: nameEl && nameEl.textContent.trim() ? nameEl.textContent.trim() : `Ponto KMZ ${i + 1}`,
+                    address: cleanDesc || `Coordenada KMZ (${sourceFile})`,
+                    number: "SN",
+                    neighborhood: "Mairiporã",
+                    cepFormatted: "07600-000",
+                    phone: "",
+                    lat: Number((sumLat / validPts).toFixed(6)),
+                    lng: Number((sumLng / validPts).toFixed(6)),
+                    description: cleanDesc,
+                    source: sourceFile
+                });
+            }
+
+            return results;
+        }
+
+        // --- RASTREAMENTO GPS TEMPO REAL E LEITURA DE PAINEL POR FOTO ---
+        function startTracking() {
+            const currentDestField = document.getElementById('calc-address')?.value.trim() || activeDestination?.name || '';
+            const modalDestInput = document.getElementById('start-destination-input');
+            const modalOriginReminder = document.getElementById('start-origin-reminder');
+
+            if (modalDestInput) modalDestInput.value = currentDestField;
+            if (modalOriginReminder) {
+                modalOriginReminder.textContent = `Partida: ${activeOrigin.shortName || activeOrigin.name}`;
+            }
+
+            document.getElementById('modal-start-km').classList.remove('hidden');
+        }
+
+        function closeStartKmModal() {
+            document.getElementById('modal-start-km').classList.add('hidden');
+        }
+
+        function closeGpsErrorModal() {
+            document.getElementById('modal-gps-error').classList.add('hidden');
+        }
+
+        function showGpsError(msgHtml) {
+            document.getElementById('gps-error-message').innerHTML = msgHtml;
+            document.getElementById('modal-gps-error').classList.remove('hidden');
+        }
+
+        async function confirmStartTrackingWithKm(e) {
+            e.preventDefault();
+            const kmInput = parseFloat(document.getElementById('start-km-value').value);
+            const driver = document.getElementById('start-driver-name').value.trim();
+            const chosenDest = (document.getElementById('start-destination-input')?.value || '').trim();
+
+            if (isNaN(kmInput) || kmInput < 0) {
+                showGpsError("<p>Por favor, informe uma quilometragem inicial válida antes de iniciar.</p>");
+                return;
+            }
+
+            if (chosenDest) {
+                const calcAddrEl = document.getElementById('calc-address');
+                if (calcAddrEl && calcAddrEl.value.trim() !== chosenDest) {
+                    calcAddrEl.value = chosenDest;
+                }
+                if (!activeDestination || activeDestination.name !== chosenDest) {
+                    activeDestination = {
+                        name: chosenDest,
+                        shortName: chosenDest.split(',')[0],
+                        rawQuery: chosenDest,
+                        distanceKm: null,
+                        durationMin: null
+                    };
+                }
+                updateLiveRouteSummaryUI();
+            } else {
+                activeDestination = null;
+                updateLiveRouteSummaryUI();
+            }
+
+            tripStartKm = kmInput;
+            tripDriverName = driver;
+            isManualKmMode = false;
+
+            closeStartKmModal();
+
+            document.getElementById('btn-start-gps').disabled = true;
+            document.getElementById('btn-start-gps').classList.add('opacity-50', 'cursor-not-allowed');
+            document.getElementById('btn-stop-gps').disabled = false;
+            document.getElementById('btn-stop-gps').classList.remove('opacity-50', 'bg-rose-600/50', 'cursor-not-allowed');
+            document.getElementById('btn-stop-gps').classList.add('bg-rose-600');
+
+            trackedPath = [];
+            totalTrackedDistanceKm = 0;
+            trackingStartTime = new Date();
+
+            if (trackedPolyline) map.removeLayer(trackedPolyline);
+            trackedPolyline = L.polyline([], { color: '#10b981', weight: 5, opacity: 0.9 }).addTo(map);
+
+            if (trackingTimerInterval) clearInterval(trackingTimerInterval);
+            trackingTimerInterval = setInterval(updateTimer, 1000);
+
+            // Calcula automaticamente a rota até o destino escolhido ao iniciar
+            if (chosenDest) {
+                calculateDistance({ silentIfAmbiguous: true }).then(() => {
+                    updateLiveRouteSummaryUI(currentPosition?.lat, currentPosition?.lng);
+                });
+            }
+
+            if (!navigator.geolocation || isOpenedLocally()) {
+                activateOdometroFallback();
+                return;
+            }
+
+            document.getElementById('gps-status').innerText = "Buscando Satélite...";
+            document.getElementById('gps-status').className = "text-[11px] sm:text-xs px-2.5 py-0.5 rounded-full font-medium bg-amber-500/20 text-amber-400 border border-amber-500/30 animate-pulse";
+
+            startGeolocationWatch(true);
+        }
+
+        function activateOdometroFallback() {
+            isManualKmMode = true;
+            document.getElementById('gps-status').innerText = "Modo Odômetro (KM)";
+            document.getElementById('gps-status').className = "text-[11px] sm:text-xs px-2.5 py-0.5 rounded-full font-medium bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
+            document.getElementById('gps-accuracy').innerText = "Manual / Painel";
+        }
+
+        function startManualKmTracking() {
+            closeGpsErrorModal();
+            activateOdometroFallback();
+        }
+
+        function startGeolocationWatch(highAccuracy = true) {
+            if (trackingWatchId !== null) navigator.geolocation.clearWatch(trackingWatchId);
+
+            trackingWatchId = navigator.geolocation.watchPosition(
+                position => {
+                    document.getElementById('gps-status').innerText = "GPS Ativo";
+                    document.getElementById('gps-status').className = "text-[11px] sm:text-xs px-2.5 py-0.5 rounded-full font-medium bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 animate-pulse";
+
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    const speed = position.coords.speed ? (position.coords.speed * 3.6).toFixed(1) : 0;
+                    const accuracy = position.coords.accuracy ? Math.round(position.coords.accuracy) + 'm' : '--';
+
+                    currentPosition = { lat, lng };
+
+                    document.getElementById('gps-speed').innerText = `${speed} km/h`;
+                    document.getElementById('gps-accuracy').innerText = accuracy;
+
+                    const userIcon = L.divIcon({
+                        className: 'custom-user-icon',
+                        html: `<div style="background-color:#0ea5e9;width:20px;height:20px;border-radius:50%;border:3px solid white;box-shadow:0 0 12px rgba(14,165,233,0.9);"></div>`,
+                        iconSize: [20, 20],
+                        iconAnchor: [10, 10]
+                    });
+
+                    if (!userMarker) {
+                        userMarker = L.marker([lat, lng], { icon: userIcon }).addTo(map).bindPopup("Sua Localização GPS");
+                    } else {
+                        userMarker.setLatLng([lat, lng]);
+                    }
+
+                    if (trackedPath.length > 0) {
+                        const lastPoint = trackedPath[trackedPath.length - 1];
+                        const stepDist = calculateHaversineDistance(lastPoint.lat, lastPoint.lng, lat, lng);
+                        if (stepDist > 0.005) {
+                            totalTrackedDistanceKm += stepDist;
+                            trackedPath.push({ lat, lng });
+                            trackedPolyline.addLatLng([lat, lng]);
+                            map.panTo([lat, lng]);
+                        }
+                    } else {
+                        trackedPath.push({ lat, lng });
+                        trackedPolyline.addLatLng([lat, lng]);
+                    }
+
+                    document.getElementById('gps-distance').innerText = totalTrackedDistanceKm.toFixed(2);
+                    updateLiveRouteSummaryUI(lat, lng);
+                },
+                err => {
+                    if (err.code === err.PERMISSION_DENIED) {
+                        activateOdometroFallback();
+                        showGpsError(`
+                            <p><strong class="text-amber-400">Permissão de GPS bloqueada pelo celular.</strong></p>
+                            <p>O aplicativo iniciou a contagem no <strong>Modo Odômetro (KM)</strong>. Ao finalizar, basta informar o KM Final do painel.</p>
+                        `);
+                    } else if (highAccuracy) {
+                        startGeolocationWatch(false);
+                    } else {
+                        activateOdometroFallback();
+                    }
+                },
+                { enableHighAccuracy: highAccuracy, timeout: 10000, maximumAge: 5000 }
+            );
+        }
+
+        function stopTracking() {
+            document.getElementById('summary-km-start').innerText = tripStartKm !== null ? `${tripStartKm.toFixed(1)} km` : '--';
+            document.getElementById('summary-km-gps').innerText = isManualKmMode ? 'Modo Odômetro' : `${totalTrackedDistanceKm.toFixed(2)} km`;
+            document.getElementById('stop-km-value').value = tripStartKm !== null ? (tripStartKm + totalTrackedDistanceKm).toFixed(1) : '';
+            calculateTripDifference();
+            document.getElementById('modal-stop-km').classList.remove('hidden');
+        }
+
+        function closeStopKmModal() {
+            document.getElementById('modal-stop-km').classList.add('hidden');
+        }
+
+        function calculateTripDifference() {
+            const start = tripStartKm || 0;
+            const end = parseFloat(document.getElementById('stop-km-value').value);
+            const displayEl = document.getElementById('trip-total-calculated');
+            
+            if (!isNaN(end) && end >= start) {
+                const diff = end - start;
+                displayEl.innerText = `${diff.toFixed(2)} km`;
+                displayEl.className = "text-xl sm:text-2xl font-black text-emerald-400 font-mono";
+            } else {
+                displayEl.innerText = "KM final inválido";
+                displayEl.className = "text-sm sm:text-base font-bold text-rose-400";
+            }
+        }
+
+        function confirmStopTrackingWithKm(e) {
+            e.preventDefault();
+            const endKm = parseFloat(document.getElementById('stop-km-value').value);
+
+            if (isNaN(endKm) || (tripStartKm !== null && endKm < tripStartKm)) {
+                showGpsError("<p>O KM final deve ser maior ou igual ao KM inicial informado no começo da viagem.</p>");
+                return;
+            }
+
+            tripEndKm = endKm;
+
+            if (trackingWatchId !== null) navigator.geolocation.clearWatch(trackingWatchId);
+            if (trackingTimerInterval) clearInterval(trackingTimerInterval);
+
+            document.getElementById('btn-start-gps').disabled = false;
+            document.getElementById('btn-start-gps').classList.remove('opacity-50', 'cursor-not-allowed');
+            document.getElementById('btn-stop-gps').disabled = true;
+            document.getElementById('btn-stop-gps').classList.add('opacity-50', 'bg-rose-600/50', 'cursor-not-allowed');
+
+            document.getElementById('gps-status').innerText = "Finalizado";
+            document.getElementById('gps-status').className = "text-[11px] sm:text-xs px-2.5 py-0.5 rounded-full font-medium bg-gray-800 text-gray-400 border border-gray-700";
+
+            closeStopKmModal();
+
+            openLogModal();
+            if (tripDriverName) document.getElementById('log-driver').value = tripDriverName;
+            if (tripStartKm !== null) document.getElementById('log-km-start').value = tripStartKm;
+            document.getElementById('log-km-end').value = tripEndKm;
+            calcKmDiff();
+        }
+
+        // LEITURA INTELIGENTE DE PAINEL COM GEMINI VISION API (OCR)
+        async function processDashboardPhoto(event, targetInputId, statusSpanId, callbackOnSuccess = null) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const statusEl = document.getElementById(statusSpanId);
+            statusEl.innerHTML = `<span class="text-amber-400"><i class="fa-solid fa-spinner fa-spin"></i> Localizando "KM" e lendo hodômetro...</span>`;
+
+            try {
+                const base64Data = await resizeImageToBase64(file, 1024);
+
+                const systemPrompt = `Você é um especialista em visão computacional automotiva para leitura de hodômetros (odometer) em painéis de veículos (analógicos e digitais).
+Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
+1. Localize a palavra ou unidade "km" (ou "KM") no visor/mostrador do painel.
+2. Os dígitos do hodômetro total ficam imediatamente ABAIXO, AO LADO (esquerda) ou ACIMA da palavra "km":
+   - Painel analógico: leia os dígitos principais e o último dígito decimal como casa decimal (ex: 73407 e 2 -> 73407.2).
+   - Painel digital com "trip km" e "km": IGNORE o valor marcado como "trip" (parcial) e extraia APENAS o valor principal associado a "km".
+   - Painel digital com autonomia e hodômetro total na base: IGNORE a autonomia e extraia o hodômetro total.
+3. Ignore velocímetro ("km/h"), conta-giros (RPM), relógio e temperatura.`;
+
+                const userQuery = "Identifique a palavra 'km' neste painel e extraia exatamente o valor numérico do hodômetro total associado a ela.";
+
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+                const payload = {
+                    contents: [
+                        {
+                            role: "user",
+                            parts: [
+                                { text: userQuery },
+                                {
+                                    inlineData: {
+                                        mimeType: "image/jpeg",
+                                        data: base64Data
+                                    }
+                                }
+                            ]
+                        }
+                    ],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "OBJECT",
+                            properties: {
+                                km: { type: "NUMBER", nullable: true },
+                                positionFound: { type: "STRING" }
+                            },
+                            required: ["km"]
+                        }
+                    }
+                };
+
+                const result = await fetchWithBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const textResponse = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (textResponse) {
+                    const jsonParsed = JSON.parse(textResponse);
+                    if (jsonParsed && jsonParsed.km !== null && !isNaN(jsonParsed.km)) {
+                        document.getElementById(targetInputId).value = jsonParsed.km;
+                        const detail = jsonParsed.positionFound ? ` (${jsonParsed.positionFound})` : '';
+                        statusEl.innerHTML = `<span class="text-emerald-400 font-semibold"><i class="fa-solid fa-circle-check"></i> KM lido: ${jsonParsed.km} km${detail}</span>`;
+                        if (callbackOnSuccess) callbackOnSuccess();
+                        return;
+                    }
+                }
+
+                statusEl.innerHTML = `<span class="text-rose-400"><i class="fa-solid fa-triangle-exclamation"></i> Não foi possível identificar o número próximo a "KM". Digite manualmente.</span>`;
+
+            } catch (err) {
+                statusEl.innerHTML = `<span class="text-rose-400"><i class="fa-solid fa-triangle-exclamation"></i> Falha ao processar foto. Digite o KM manualmente.</span>`;
+            } finally {
+                event.target.value = "";
+            }
+        }
+
+        function resizeImageToBase64(file, maxDimension = 1024) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        let width = img.width;
+                        let height = img.height;
+                        if (width > maxDimension || height > maxDimension) {
+                            if (width > height) {
+                                height = Math.round((height * maxDimension) / width);
+                                width = maxDimension;
+                            } else {
+                                width = Math.round((width * maxDimension) / height);
+                                height = maxDimension;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                        resolve(dataUrl.split(',')[1]);
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function fetchWithBackoff(url, options, maxRetries = 3) {
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                const response = await fetch(url, options);
+                if (response.ok) return await response.json();
+                if (attempt === maxRetries) throw new Error(`HTTP ${response.status}`);
+                await new Promise(res => setTimeout(res, delay));
+                delay *= 2;
+            }
+        }
+
+        // --- GESTÃO DE LOCAIS UNIFICADA (PREFEITURA + KMZ + SUPABASE + CACHE LOCAL) ---
+        async function loadLocations() {
+            setCloudStatus('syncing');
+            const localCacheRaw = localStorage.getItem('fleet_locations_v4');
+            let localCache = null;
+            if (localCacheRaw) {
+                try { localCache = JSON.parse(localCacheRaw); } catch (e) {}
+            }
+
+            try {
+                let allRows = [];
+                let from = 0;
+                const step = 1000;
+                let hasError = false;
+
+                while (true) {
+                    const { data, error } = await sbClient
+                        .from('fleet_locations')
+                        .select('*')
+                        .order('id', { ascending: true })
+                        .range(from, from + step - 1);
+
+                    if (error) {
+                        console.error("Supabase loadLocations error:", error);
+                        hasError = true;
+                        break;
+                    }
+                    if (!data || data.length === 0) break;
+                    allRows = allRows.concat(data);
+                    if (data.length < step) break;
+                    from += step;
+                }
+
+                if (!hasError && allRows.length > 0) {
+                    locations = allRows.map(row => {
+                        const cachedMatch = localCache ? localCache.find(c => c.name === row.name && c.secretaria === row.secretaria) : null;
+                        return {
+                            id: row.id,
+                            secretaria: row.secretaria || 'GERAL',
+                            name: row.name,
+                            address: row.address || '',
+                            number: row.number || 'SN',
+                            neighborhood: row.neighborhood || 'Mairiporã',
+                            cepFormatted: row.cep_formatted || '07600-000',
+                            phone: row.phone || '',
+                            lat: row.lat !== undefined && row.lat !== null ? parseFloat(row.lat) : (cachedMatch ? cachedMatch.lat : undefined),
+                            lng: row.lng !== undefined && row.lng !== null ? parseFloat(row.lng) : (cachedMatch ? cachedMatch.lng : undefined),
+                            description: row.description || (cachedMatch ? cachedMatch.description : ''),
+                            source: row.source || (cachedMatch ? cachedMatch.source : '')
+                        };
+                    });
+
+                    let needsCloudPush = false;
+                    if (localCache) {
+                        localCache.forEach(c => {
+                            const exists = locations.some(l => l.name === c.name && l.secretaria === c.secretaria);
+                            if (!exists) {
+                                locations.push(c);
+                                needsCloudPush = true;
+                            }
+                        });
+                    }
+
+                    localStorage.setItem('fleet_locations_v4', JSON.stringify(locations));
+                    setCloudStatus('online');
+                    if (needsCloudPush) await syncAllLocationsToCloud(false);
+                    return;
+                } else if (!hasError && allRows.length === 0) {
+                    locations = localCache && localCache.length > 0 ? localCache : [...DEFAULT_LOCATIONS];
+                    await syncAllLocationsToCloud(false);
+                    return;
+                }
+            } catch (e) {
+                console.error("Falha ao buscar pontos da nuvem:", e);
+            }
+
+            setCloudStatus('offline', 'Erro Rede/Tabela');
+            if (localCache && localCache.length > 0) {
+                locations = localCache;
+            } else {
+                const oldV3 = localStorage.getItem('fleet_locations_v3');
+                if (oldV3) {
+                    try { locations = JSON.parse(oldV3); } catch(e) { locations = [...DEFAULT_LOCATIONS]; }
+                } else {
+                    locations = [...DEFAULT_LOCATIONS];
+                }
+            }
+        }
+
+        async function insertLocationsInBatches(rowsPayload) {
+            const batchSize = 250;
+            const insertedAll = [];
+            for (let i = 0; i < rowsPayload.length; i += batchSize) {
+                const chunk = rowsPayload.slice(i, i + batchSize);
+                const { data, error } = await sbClient.from('fleet_locations').insert(chunk).select();
+                if (error) return { data: null, error };
+                if (data) insertedAll.push(...data);
+            }
+            return { data: insertedAll, error: null };
+        }
+
+        async function syncAllLocationsToCloud(notifyUser = false) {
+            localStorage.setItem('fleet_locations_v4', JSON.stringify(locations));
+            setCloudStatus('syncing');
+
+            try {
+                const { error: delError } = await sbClient.from('fleet_locations').delete().gte('id', 0);
+                if (delError) {
+                    console.error("Erro ao limpar fleet_locations:", delError);
+                    setCloudStatus('offline', delError.code || 'RLS');
+                    if (notifyUser) showToast(`Erro Supabase (${delError.message}). Verifique o SQL da tabela.`, true);
+                    return;
+                }
+
+                const fullPayload = locations.map(loc => ({
+                    secretaria: loc.secretaria || 'GERAL',
+                    name: loc.name,
+                    address: loc.address || '',
+                    number: loc.number || 'SN',
+                    neighborhood: loc.neighborhood || 'Mairiporã',
+                    cep_formatted: loc.cepFormatted || '07600-000',
+                    phone: loc.phone || '',
+                    lat: loc.lat !== undefined && !isNaN(loc.lat) ? Number(loc.lat) : null,
+                    lng: loc.lng !== undefined && !isNaN(loc.lng) ? Number(loc.lng) : null,
+                    description: loc.description || '',
+                    source: loc.source || ''
+                }));
+
+                let res = await insertLocationsInBatches(fullPayload);
+
+                if (res.error && (res.error.message?.includes('column') || res.error.code === '42703' || res.error.code === 'PGRST204')) {
+                    console.warn("Tabela remota sem colunas KMZ estendidas; gravando colunas padrão...");
+                    const basicPayload = locations.map(loc => ({
+                        secretaria: loc.secretaria || 'GERAL',
+                        name: loc.name,
+                        address: loc.address || '',
+                        number: loc.number || 'SN',
+                        neighborhood: loc.neighborhood || 'Mairiporã',
+                        cep_formatted: loc.cepFormatted || '07600-000',
+                        phone: loc.phone || ''
+                    }));
+                    res = await insertLocationsInBatches(basicPayload);
+                }
+
+                if (!res.error && res.data) {
+                    res.data.forEach((row, i) => {
+                        if (locations[i]) locations[i].id = row.id;
+                    });
+                    localStorage.setItem('fleet_locations_v4', JSON.stringify(locations));
+                    setCloudStatus('online');
+                    if (notifyUser) showToast(`${locations.length} pontos sincronizados no Supabase!`);
+                } else {
+                    console.error("Erro ao inserir no Supabase:", res.error);
+                    setCloudStatus('offline', res.error?.code || 'Erro');
+                    if (notifyUser) showToast(`Falha ao salvar no Supabase: ${res.error?.message || 'Erro desconhecido'}`, true);
+                }
+            } catch (e) {
+                console.error("Exceção ao sincronizar pontos na nuvem:", e);
+                setCloudStatus('offline');
+                if (notifyUser) showToast("Sem conexão com o Supabase. Dados salvos localmente.", true);
+            }
+        }
+
+        async function saveLocations() {
+            await syncAllLocationsToCloud(false);
+        }
+
+        async function restoreDefaultLocations() {
+            if (confirm("Deseja restaurar a lista padrão de pontos da Prefeitura de Mairiporã? (Isso substituirá os pontos atuais. Faça um Backup JSON antes se precisar.)")) {
+                locations = [...DEFAULT_LOCATIONS];
+                await syncAllLocationsToCloud(true);
+                updatePointsBadge();
+                updateCategoryFilterDropdown();
+                populatePrefeituraDropdown();
+                renderLocationsTable();
+            }
+        }
+
+        function updateCategoryFilterDropdown() {
+            const select = document.getElementById('category-filter');
+            if (!select) return;
+            const current = select.value;
+            const categories = [...new Set(locations.map(l => l.secretaria).filter(Boolean))].sort();
+            select.innerHTML = '<option value="">Todas as Secretarias / Pastas KMZ</option>';
+            categories.forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat;
+                opt.textContent = cat;
+                select.appendChild(opt);
+            });
+            select.value = categories.includes(current) ? current : '';
+        }
+
+        function populatePrefeituraDropdown() {
+            const selectDest = document.getElementById('calc-select');
+            const selectOrig = document.getElementById('origin-select');
+            
+            selectDest.innerHTML = '<option value="">-- Escolha um Ponto Salvo / KMZ ou digite no campo abaixo --</option>';
+            if (selectOrig) {
+                selectOrig.innerHTML = '<option value="">-- Selecione o Ponto de Partida (Prefeitura ou KMZ) --</option>';
+            }
+            
+            const grouped = {};
+            locations.forEach((loc, idx) => {
+                const sec = loc.secretaria || 'GERAL';
+                if (!grouped[sec]) grouped[sec] = [];
+                grouped[sec].push({ ...loc, originalIndex: idx });
+            });
+
+            for (const sec in grouped) {
+                const optGroupDest = document.createElement('optgroup');
+                optGroupDest.label = `📁 ${sec}`;
+                
+                const optGroupOrig = document.createElement('optgroup');
+                optGroupOrig.label = `📁 ${sec}`;
+
+                grouped[sec].forEach(loc => {
+                    const hasCoords = (loc.lat !== undefined && loc.lng !== undefined && !isNaN(loc.lat) && !isNaN(loc.lng));
+                    const coordTag = hasCoords ? ' [GPS Exato]' : '';
+                    const addrPart = loc.address ? ` - ${loc.address}${loc.number && loc.number !== 'SN' ? ', ' + loc.number : ''}` : '';
+                    const labelText = `${loc.name}${addrPart}${coordTag}`;
+                    
+                    const optD = document.createElement('option');
+                    optD.value = loc.originalIndex;
+                    optD.textContent = labelText;
+                    optGroupDest.appendChild(optD);
+
+                    if (selectOrig) {
+                        const optO = document.createElement('option');
+                        optO.value = loc.originalIndex;
+                        optO.textContent = labelText;
+                        optGroupOrig.appendChild(optO);
+                    }
+                });
+                selectDest.appendChild(optGroupDest);
+                if (selectOrig) selectOrig.appendChild(optGroupOrig);
+            }
+        }
+
+        // --- CONTROLE DINÂMICO DO PONTO DE PARTIDA (ORIGEM) ---
+        function setOriginMode(mode) {
+            originMode = mode;
+            const modes = ['dti', 'gps', 'prefeitura', 'custom'];
+            
+            modes.forEach(m => {
+                const btn = document.getElementById(`orig-btn-${m}`);
+                if (btn) {
+                    if (m === mode) {
+                        btn.className = "py-2 px-2 rounded-lg text-[11px] font-semibold bg-emerald-600 text-white border border-emerald-500 transition flex items-center justify-center gap-1.5 min-h-[38px]";
+                    } else {
+                        btn.className = "py-2 px-2 rounded-lg text-[11px] font-medium bg-gray-900 text-gray-300 hover:bg-gray-800 border border-gray-700 transition flex items-center justify-center gap-1.5 min-h-[38px]";
+                    }
+                }
+            });
+
+            document.getElementById('origin-prefeitura-box').classList.toggle('hidden', mode !== 'prefeitura');
+            document.getElementById('origin-custom-box').classList.toggle('hidden', mode !== 'custom');
+
+            if (mode === 'dti') {
+                updateActiveOrigin({ ...DTI_DEFAULT }, "DTI Padrão");
+            } else if (mode === 'gps') {
+                captureCurrentGpsAsOrigin();
+            } else if (mode === 'custom') {
+                setTimeout(() => document.getElementById('origin-custom-input')?.focus(), 100);
+            } else if (mode === 'prefeitura') {
+                setTimeout(() => document.getElementById('origin-select')?.focus(), 100);
+            }
+        }
+
+        function updateActiveOrigin(newOrigin, badgeText) {
+            activeOrigin = newOrigin;
+            document.getElementById('active-origin-display').innerText = activeOrigin.name;
+            document.getElementById('origin-badge').innerText = badgeText;
+
+            const modalOriginReminder = document.getElementById('start-origin-reminder');
+            if (modalOriginReminder) {
+                modalOriginReminder.textContent = `Partida: ${activeOrigin.shortName || activeOrigin.name}`;
+            }
+
+            if (map && dtiMarker) {
+                dtiMarker.setLatLng([activeOrigin.lat, activeOrigin.lng]);
+                dtiMarker.setPopupContent(`<b>PONTO DE PARTIDA ATIVO</b><br>${activeOrigin.name}<br><small style="color:#34d399;">Arraste o marcador para ajustar</small>`).openPopup();
+                map.panTo([activeOrigin.lat, activeOrigin.lng]);
+            }
+
+            if (destinationMarker) {
+                const destLatLng = destinationMarker.getLatLng();
+                const destLabel = activeDestination?.name || document.getElementById('trip-destination').value.split('➔').pop().trim() || "Destino Selecionado";
+                renderRouteOnMap(destLatLng.lat, destLatLng.lng, destLabel);
+            }
+        }
+
+        function captureCurrentGpsAsOrigin() {
+            const badge = document.getElementById('origin-badge');
+            badge.innerText = "Buscando GPS...";
+
+            if (isOpenedLocally()) {
+                showHowToEnableGpsModal();
+                setOriginMode('dti');
+                return;
+            }
+
+            if (!navigator.geolocation) {
+                showGpsError("<p>Seu navegador não suporta captura de localização GPS atual.</p>");
+                setOriginMode('dti');
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                pos => {
+                    const lat = pos.coords.latitude;
+                    const lng = pos.coords.longitude;
+                    currentPosition = { lat, lng };
+                    updateActiveOrigin({
+                        name: `Localização Atual GPS (${lat.toFixed(5)}, ${lng.toFixed(5)})`,
+                        shortName: "Localização Atual (GPS)",
+                        lat,
+                        lng
+                    }, "GPS Atual");
+                },
+                err => {
+                    showHowToEnableGpsModal();
+                    setOriginMode('dti');
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        }
+
+        async function onOriginPrefeituraChange() {
+            const idx = document.getElementById('origin-select').value;
+            if (idx === "") return;
+            const loc = locations[parseInt(idx)];
+            const badge = document.getElementById('origin-badge');
+
+            if (loc.lat !== undefined && loc.lng !== undefined && !isNaN(loc.lat) && !isNaN(loc.lng)) {
+                updateActiveOrigin({
+                    name: `${loc.name} (${loc.secretaria})`,
+                    shortName: loc.name,
+                    lat: parseFloat(loc.lat),
+                    lng: parseFloat(loc.lng)
+                }, "Coordenada Exata");
+                return;
+            }
+
+            badge.innerText = "Localizando...";
+            const candidates = await searchLocationCandidates(loc, "");
+            if (candidates.length === 1) {
+                updateActiveOrigin({
+                    name: `${loc.name} - ${loc.address}, ${loc.number}`,
+                    shortName: loc.name,
+                    lat: candidates[0].lat,
+                    lng: candidates[0].lon
+                }, "Ponto Prefeitura");
+            } else if (candidates.length > 1) {
+                openAddressPickerModal(candidates, 'origin', `${loc.name} - ${loc.address}, ${loc.number}`);
+            } else {
+                showGpsError("<p>Não foi possível geocodificar este ponto no mapa. Tente digitar o endereço ou adicionar coordenadas na aba Pontos & KMZ.</p>");
+                badge.innerText = "Não encontrado";
+            }
+        }
+
+        async function resolveCustomOrigin() {
+            const query = document.getElementById('origin-custom-input').value.trim();
+            if (!query) return;
+
+            const coordMatch = query.match(/^(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)$/);
+            if (coordMatch) {
+                const lat = parseFloat(coordMatch[1]);
+                const lng = parseFloat(coordMatch[2]);
+                updateActiveOrigin({
+                    name: `Coordenada (${lat.toFixed(6)}, ${lng.toFixed(6)})`,
+                    shortName: `${lat.toFixed(4)}, ${lng.toFixed(4)}`,
+                    lat,
+                    lng
+                }, "Coordenada Manual");
+                return;
+            }
+
+            const btn = document.getElementById('btn-confirm-origin');
+            const origHtml = btn.innerHTML;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`;
+            btn.disabled = true;
+
+            try {
+                const candidates = await searchLocationCandidates(null, query);
+                if (candidates.length === 0) {
+                    showGpsError("<p>Endereço ou CEP de partida não encontrado em Mairiporã.</p>");
+                } else if (candidates.length === 1) {
+                    updateActiveOrigin({
+                        name: candidates[0].displayName,
+                        shortName: candidates[0].displayName.split(',')[0],
+                        lat: candidates[0].lat,
+                        lng: candidates[0].lon
+                    }, "Endereço Manual");
+                } else {
+                    openAddressPickerModal(candidates, 'origin');
+                }
+            } finally {
+                btn.innerHTML = origHtml;
+                btn.disabled = false;
+            }
+        }
+
+        function onPrefeituraSelectChange() {
+            const idx = document.getElementById('calc-select').value;
+            const input = document.getElementById('calc-address');
+            if (idx !== "") {
+                const loc = locations[parseInt(idx)];
+                const hasCoords = (loc.lat !== undefined && loc.lng !== undefined && !isNaN(loc.lat) && !isNaN(loc.lng));
+                input.value = hasCoords
+                    ? `${loc.name} (${loc.lat}, ${loc.lng})`
+                    : `${loc.name}, ${loc.address}, ${loc.number}, CEP ${loc.cepFormatted}`;
+
+                activeDestination = {
+                    name: `${loc.name} (${loc.secretaria})`,
+                    shortName: loc.name,
+                    lat: hasCoords ? parseFloat(loc.lat) : undefined,
+                    lng: hasCoords ? parseFloat(loc.lng) : undefined,
+                    distanceKm: null,
+                    durationMin: null
+                };
+                updateLiveRouteSummaryUI(currentPosition?.lat, currentPosition?.lng);
+            } else {
+                input.value = "";
+                activeDestination = null;
+                updateLiveRouteSummaryUI();
+            }
+        }
+
+        function renderLocationsTable(dataToRender = null) {
+            const list = dataToRender || locations;
+            const tbody = document.getElementById('locations-table-body');
+            const mobileContainer = document.getElementById('locations-mobile-list');
+
+            if (tbody) tbody.innerHTML = '';
+            if (mobileContainer) mobileContainer.innerHTML = '';
+
+            if (list.length === 0) {
+                if (tbody) tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-gray-500">Nenhum ponto ou localidade KMZ encontrado.</td></tr>`;
+                if (mobileContainer) mobileContainer.innerHTML = `<div class="p-6 text-center text-xs text-gray-500">Nenhum ponto ou localidade KMZ encontrado.</div>`;
+                return;
+            }
+
+            list.forEach((loc) => {
+                const realIndex = locations.indexOf(loc);
+                const hasCoords = (loc.lat !== undefined && loc.lng !== undefined && !isNaN(loc.lat) && !isNaN(loc.lng));
+                const coordHtml = hasCoords
+                    ? `<span class="text-emerald-400 font-mono text-[11px]">${Number(loc.lat).toFixed(5)}, ${Number(loc.lng).toFixed(5)}</span>`
+                    : `<span class="text-gray-500 text-[11px]">Via Endereço/CEP</span>`;
+
+                if (tbody) {
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-gray-800/40 transition";
+                    tr.innerHTML = `
+                        <td class="p-3.5"><span class="px-2 py-0.5 bg-brand-500/10 text-brand-400 rounded font-semibold text-[10px] border border-brand-500/20">${escapeHTML(loc.secretaria)}</span></td>
+                        <td class="p-3.5 font-bold text-white">${escapeHTML(loc.name)}</td>
+                        <td class="p-3.5 text-gray-300 max-w-xs truncate" title="${escapeHTML(loc.description || loc.address || '')}">${escapeHTML(loc.address || loc.description || '--')}${loc.number && loc.number !== 'SN' ? ', ' + escapeHTML(loc.number) : ''}</td>
+                        <td class="p-3.5">${coordHtml}</td>
+                        <td class="p-3.5 font-mono text-gray-400 text-[11px]">${escapeHTML(loc.source || loc.cepFormatted || '--')}</td>
+                        <td class="p-3.5 text-center whitespace-nowrap">
+                            <button onclick="routeToLocation(${realIndex})" class="text-emerald-400 hover:text-emerald-300 px-2 py-1" title="Traçar rota até este ponto"><i class="fa-solid fa-route"></i></button>
+                            <button onclick="editLocation(${realIndex})" class="text-brand-400 hover:text-brand-300 px-2 py-1" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="deleteLocation(${realIndex})" class="text-rose-400 hover:text-rose-300 px-2 py-1" title="Excluir"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                }
+
+                if (mobileContainer) {
+                    const card = document.createElement('div');
+                    card.className = "p-3.5 space-y-2 bg-gray-900/60";
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2 py-0.5 bg-brand-500/10 text-brand-400 rounded font-semibold text-[10px] border border-brand-500/20">${escapeHTML(loc.secretaria)}</span>
+                            <div class="flex items-center gap-1">
+                                <button onclick="routeToLocation(${realIndex})" class="text-emerald-400 hover:text-emerald-300 p-1.5" title="Traçar rota"><i class="fa-solid fa-route text-xs"></i></button>
+                                <button onclick="editLocation(${realIndex})" class="text-brand-400 hover:text-brand-300 p-1.5" title="Editar"><i class="fa-solid fa-pen text-xs"></i></button>
+                                <button onclick="deleteLocation(${realIndex})" class="text-rose-400 hover:text-rose-300 p-1.5" title="Excluir"><i class="fa-solid fa-trash text-xs"></i></button>
+                            </div>
+                        </div>
+                        <h4 class="font-bold text-sm text-white">${escapeHTML(loc.name)}</h4>
+                        <div class="text-xs text-gray-300 space-y-1">
+                            <p class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-brand-400 text-[11px]"></i> ${escapeHTML(loc.address || loc.description || '--')}</p>
+                            <div class="flex justify-between items-center pt-1 text-[11px]">
+                                <span>${coordHtml}</span>
+                                <span class="text-gray-400 font-mono">${escapeHTML(loc.source || loc.cepFormatted || '')}</span>
+                            </div>
+                        </div>
+                    `;
+                    mobileContainer.appendChild(card);
+                }
+            });
+        }
+
+        function filterLocationsTable() {
+            const query = document.getElementById('search-locations').value.toLowerCase();
+            const cat = document.getElementById('category-filter').value;
+            const filtered = locations.filter(l => {
+                const matchCat = !cat || l.secretaria === cat;
+                const matchQuery = !query ||
+                    (l.secretaria && l.secretaria.toLowerCase().includes(query)) ||
+                    (l.name && l.name.toLowerCase().includes(query)) ||
+                    (l.address && l.address.toLowerCase().includes(query)) ||
+                    (l.description && l.description.toLowerCase().includes(query)) ||
+                    (l.neighborhood && l.neighborhood.toLowerCase().includes(query)) ||
+                    (l.source && l.source.toLowerCase().includes(query)) ||
+                    (l.cepFormatted && l.cepFormatted.includes(query));
+                return matchCat && matchQuery;
+            });
+            renderLocationsTable(filtered);
+        }
+
+        function routeToLocation(idx) {
+            const loc = locations[idx];
+            if (!loc) return;
+            switchTab('gps');
+            const selectEl = document.getElementById('calc-select');
+            if (selectEl) {
+                selectEl.value = idx;
+                onPrefeituraSelectChange();
+            }
+            setTimeout(() => {
+                calculateDistance();
+            }, 200);
+        }
+
+        function openLocationModal(editIndex = null) {
+            document.getElementById('form-location').reset();
+            if (editIndex !== null) {
+                const loc = locations[editIndex];
+                document.getElementById('loc-id').value = editIndex;
+                document.getElementById('loc-secretaria').value = loc.secretaria;
+                document.getElementById('loc-name').value = loc.name;
+                document.getElementById('loc-address').value = loc.address || '';
+                document.getElementById('loc-number').value = loc.number || '';
+                document.getElementById('loc-neighborhood').value = loc.neighborhood || '';
+                document.getElementById('loc-cep').value = loc.cepFormatted || '';
+                document.getElementById('loc-phone').value = loc.phone || '';
+                document.getElementById('loc-lat').value = loc.lat !== undefined && loc.lat !== null ? loc.lat : '';
+                document.getElementById('loc-lng').value = loc.lng !== undefined && loc.lng !== null ? loc.lng : '';
+                document.getElementById('loc-description').value = loc.description || '';
+                document.getElementById('modal-loc-title').innerText = "Editar Ponto / Localidade";
+            } else {
+                document.getElementById('loc-id').value = "";
+                document.getElementById('modal-loc-title').innerText = "Cadastrar Nova Localidade";
+            }
+            document.getElementById('modal-location').classList.remove('hidden');
+        }
+
+        function closeLocationModal() {
+            document.getElementById('modal-location').classList.add('hidden');
+        }
+
+        async function saveLocation(e) {
+            e.preventDefault();
+            const id = document.getElementById('loc-id').value;
+            const rawLat = document.getElementById('loc-lat').value.trim().replace(',', '.');
+            const rawLng = document.getElementById('loc-lng').value.trim().replace(',', '.');
+            const parsedLat = rawLat !== '' && !isNaN(parseFloat(rawLat)) ? parseFloat(rawLat) : undefined;
+            const parsedLng = rawLng !== '' && !isNaN(parseFloat(rawLng)) ? parseFloat(rawLng) : undefined;
+
+            const newLoc = {
+                secretaria: document.getElementById('loc-secretaria').value.trim().toUpperCase(),
+                name: document.getElementById('loc-name').value.trim(),
+                address: document.getElementById('loc-address').value.trim(),
+                number: document.getElementById('loc-number').value.trim() || 'SN',
+                neighborhood: document.getElementById('loc-neighborhood').value.trim() || 'Mairiporã',
+                cepFormatted: formatCep(document.getElementById('loc-cep').value.trim()),
+                phone: document.getElementById('loc-phone').value.trim(),
+                lat: parsedLat,
+                lng: parsedLng,
+                description: document.getElementById('loc-description').value.trim(),
+                source: id !== "" ? (locations[parseInt(id)].source || 'Manual') : 'Cadastro Manual'
+            };
+
+            if (id !== "") {
+                locations[parseInt(id)] = { ...locations[parseInt(id)], ...newLoc };
+                showToast("Localidade atualizada!");
+            } else {
+                locations.unshift(newLoc);
+                showToast("Localidade adicionada!");
+            }
+
+            await saveLocations();
+            updatePointsBadge();
+            updateCategoryFilterDropdown();
+            populatePrefeituraDropdown();
+            filterLocationsTable();
+            if (document.getElementById('toggle-all-pins')?.checked) {
+                toggleAllMapMarkers();
+            }
+            closeLocationModal();
+        }
+
+        function editLocation(idx) { openLocationModal(idx); }
+
+        async function deleteLocation(idx) {
+            if (confirm("Deseja realmente remover este ponto/localidade?")) {
+                locations.splice(idx, 1);
+                await saveLocations();
+                updatePointsBadge();
+                updateCategoryFilterDropdown();
+                populatePrefeituraDropdown();
+                filterLocationsTable();
+                if (document.getElementById('toggle-all-pins')?.checked) {
+                    toggleAllMapMarkers();
+                }
+                showToast("Localidade removida.");
+            }
+        }
+
+        function formatCep(cep) {
+            let clean = cep.replace(/\D/g, '');
+            if (!clean) return "07600-000";
+            clean = clean.padStart(8, '0');
+            return `${clean.substring(0,5)}-${clean.substring(5,8)}`;
+        }
+
+        // --- MAPA LEAFLET & CALCULADORA ---
+        function initMap() {
+            if (map || typeof L === 'undefined') return;
+            
+            map = L.map('map', {
+                center: [activeOrigin.lat, activeOrigin.lng],
+                zoom: 14,
+                zoomControl: true
+            });
+
+            const cartoDark = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                subdomains: 'abcd',
+                maxZoom: 20,
+                attribution: '&copy; OpenStreetMap &copy; CARTO'
+            });
+
+            const esriStreet = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+                maxZoom: 19,
+                attribution: 'Tiles &copy; Esri'
+            });
+
+            const esriSatellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                maxZoom: 19,
+                attribution: 'Tiles &copy; Esri'
+            });
+
+            esriStreet.addTo(map);
+
+            L.control.layers({
+                'Ruas Detalhadas (Esri)': esriStreet,
+                'Mapa Escuro (Carto)': cartoDark,
+                'Satélite (Esri)': esriSatellite
+            }).addTo(map);
+
+            allPointsLayer = L.layerGroup().addTo(map);
+
+            setTimeout(() => {
+                if (map) map.invalidateSize();
+            }, 300);
+
+            const dtiIcon = L.divIcon({
+                className: 'custom-dti-icon',
+                html: `<div style="background-color:#10b981;width:24px;height:24px;border-radius:50%;border:3px solid white;box-shadow:0 0 12px rgba(16,185,129,0.95);display:flex;align-items:center;justify-content:center;color:white;font-size:11px;cursor:grab;"><i class="fa-solid fa-house"></i></div>`,
+                iconSize: [24, 24],
+                iconAnchor: [12, 12]
+            });
+
+            dtiMarker = L.marker([activeOrigin.lat, activeOrigin.lng], { icon: dtiIcon, draggable: true })
+                .addTo(map)
+                .bindPopup(`<b>PONTO DE PARTIDA ATIVO</b><br>${activeOrigin.name}<br><small style="color:#34d399;">Arraste o marcador para ajustar</small>`)
+                .openPopup();
+
+            dtiMarker.on('dragend', function(event) {
+                const latlng = event.target.getLatLng();
+                const lat = Number(latlng.lat.toFixed(6));
+                const lng = Number(latlng.lng.toFixed(6));
+                originMode = 'custom';
+                ['dti', 'gps', 'prefeitura', 'custom'].forEach(m => {
+                    const btn = document.getElementById(`orig-btn-${m}`);
+                    if (btn) {
+                        btn.className = m === 'custom'
+                            ? "py-2 px-2 rounded-lg text-[11px] font-semibold bg-emerald-600 text-white border border-emerald-500 transition flex items-center justify-center gap-1.5 min-h-[38px]"
+                            : "py-2 px-2 rounded-lg text-[11px] font-medium bg-gray-900 text-gray-300 hover:bg-gray-800 border border-gray-700 transition flex items-center justify-center gap-1.5 min-h-[38px]";
+                    }
+                });
+                const customInput = document.getElementById('origin-custom-input');
+                if (customInput) customInput.value = `${lat}, ${lng}`;
+                updateActiveOrigin({
+                    name: `Partida Ajustada no Mapa (${lat}, ${lng})`,
+                    shortName: `${lat.toFixed(4)}, ${lng.toFixed(4)}`,
+                    lat,
+                    lng
+                }, "Ajustado no Mapa");
+                showToast("Ponto de partida atualizado no mapa!");
+            });
+        }
+
+        function toggleAllMapMarkers() {
+            if (!map || !allPointsLayer) return;
+            allPointsLayer.clearLayers();
+            const show = document.getElementById('toggle-all-pins')?.checked;
+            if (!show) return;
+
+            const boundsList = [];
+            locations.forEach((loc, idx) => {
+                if (loc.lat !== undefined && loc.lng !== undefined && !isNaN(loc.lat) && !isNaN(loc.lng)) {
+                    const m = L.circleMarker([loc.lat, loc.lng], {
+                        radius: 6,
+                        fillColor: '#0ea5e9',
+                        color: '#ffffff',
+                        weight: 1.5,
+                        opacity: 1,
+                        fillOpacity: 0.85
+                    }).addTo(allPointsLayer);
+
+                    m.bindPopup(`
+                        <div style="font-size:12px;">
+                            <strong>${escapeHTML(loc.name)}</strong><br>
+                            <span style="color:#38bdf8;">📁 ${escapeHTML(loc.secretaria)}</span><br>
+                            <span style="color:#94a3b8;">🌐 ${loc.lat}, ${loc.lng}</span><br>
+                            <button onclick="routeToLocation(${idx})" style="margin-top:6px;background:#0284c7;color:white;border:none;padding:4px 8px;border-radius:6px;cursor:pointer;font-weight:600;">Traçar Rota até Aqui</button>
+                        </div>
+                    `);
+                    boundsList.push([loc.lat, loc.lng]);
+                }
+            });
+
+            if (boundsList.length > 0) {
+                map.fitBounds(L.latLngBounds(boundsList), { padding: [40, 40], maxZoom: 15 });
+                showToast(`${boundsList.length} pontos com coordenadas exibidos no mapa.`);
+            } else {
+                showToast("Nenhum ponto possui coordenadas GPS cadastradas ainda.", true);
+            }
+        }
+
+        async function searchLocationCandidates(selectedLoc, inputSearch) {
+            let candidates = [];
+
+            if (selectedLoc) {
+                if (selectedLoc.lat !== undefined && selectedLoc.lng !== undefined && !isNaN(selectedLoc.lat) && !isNaN(selectedLoc.lng)) {
+                    return [{
+                        lat: parseFloat(selectedLoc.lat),
+                        lon: parseFloat(selectedLoc.lng),
+                        displayName: `${selectedLoc.name} (${selectedLoc.secretaria})`
+                    }];
+                }
+
+                const cleanCep = selectedLoc.cepFormatted ? selectedLoc.cepFormatted.replace(/\D/g, '') : '';
+                const numStr = (selectedLoc.number && selectedLoc.number.toUpperCase() !== 'SN') ? selectedLoc.number : '';
+
+                if (cleanCep && cleanCep.length === 8 && cleanCep !== '07600000') {
+                    try {
+                        const viacepResp = await fetch(`https://viacep.com.br/ws/${cleanCep}/json/`);
+                        const viacepData = await viacepResp.json();
+                        if (viacepData && viacepData.logradouro) {
+                            const viaStreet = viacepData.logradouro;
+                            const viaBairro = viacepData.bairro || selectedLoc.neighborhood || '';
+                            if (numStr) candidates = await geocodeAddressCandidates(`${viaStreet}, ${numStr}, Mairiporã, SP`);
+                            if (candidates.length === 0) candidates = await geocodeAddressCandidates(`${viaStreet}, ${viaBairro}, Mairiporã, SP`);
+                        }
+                    } catch (e) {}
+                }
+
+                if (candidates.length === 0) {
+                    const cleanStreet = cleanAddressString(selectedLoc.address);
+                    if (cleanStreet) {
+                        if (numStr) candidates = await geocodeAddressCandidates(`${cleanStreet}, ${numStr}, Mairiporã, SP`);
+                        if (candidates.length === 0 && selectedLoc.neighborhood) candidates = await geocodeAddressCandidates(`${cleanStreet}, ${selectedLoc.neighborhood}, Mairiporã, SP`);
+                        if (candidates.length === 0) candidates = await geocodeAddressCandidates(`${cleanStreet}, Mairiporã, SP`);
+                    }
+                }
+
+                if (candidates.length === 0 && selectedLoc.name) {
+                    const cleanName = cleanAddressString(selectedLoc.name);
+                    candidates = await geocodeAddressCandidates(`${cleanName}, Mairiporã, SP`);
+                }
+
+                if (candidates.length === 0 && selectedLoc.neighborhood) {
+                    candidates = await geocodeAddressCandidates(`${selectedLoc.neighborhood}, Mairiporã, SP`);
+                }
+            }
+
+            if (candidates.length === 0 && inputSearch) {
+                const coordMatch = inputSearch.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+                if (coordMatch) {
+                    return [{
+                        lat: parseFloat(coordMatch[1]),
+                        lon: parseFloat(coordMatch[2]),
+                        displayName: inputSearch
+                    }];
+                }
+
+                const cepMatch = inputSearch.match(/\d{5}-?\d{3}/);
+                if (cepMatch) {
+                    const cleanCepManual = cepMatch[0].replace(/\D/g, '');
+                    try {
+                        const vResp = await fetch(`https://viacep.com.br/ws/${cleanCepManual}/json/`);
+                        const vData = await vResp.json();
+                        if (vData && vData.logradouro) {
+                            candidates = await geocodeAddressCandidates(`${vData.logradouro}, Mairiporã, SP`);
+                        }
+                    } catch(e){}
+                }
+
+                if (candidates.length === 0) {
+                    let cleanQuery = cleanAddressString(inputSearch);
+                    candidates = await geocodeAddressCandidates(`${cleanQuery}, Mairiporã, SP`);
+                }
+            }
+
+            return candidates;
+        }
+
+        async function calculateDistance(options = {}) {
+            const silentIfAmbiguous = Boolean(options && options.silentIfAmbiguous);
+            const inputSearch = document.getElementById('calc-address').value.trim();
+            const selectValue = document.getElementById('calc-select').value;
+            let selectedLoc = null;
+
+            if (selectValue !== "") {
+                selectedLoc = locations[parseInt(selectValue)];
+            } else if (inputSearch !== "") {
+                selectedLoc = locations.find(l => 
+                    l.name.toLowerCase().includes(inputSearch.toLowerCase()) || 
+                    (l.address && l.address.toLowerCase().includes(inputSearch.toLowerCase())) ||
+                    (l.cepFormatted && l.cepFormatted.includes(inputSearch))
+                );
+            }
+
+            if (!inputSearch && !selectedLoc) {
+                if (!silentIfAmbiguous) {
+                    showGpsError("<p>Por favor, selecione um destino cadastrado/KMZ ou digite um endereço/CEP.</p>");
+                }
+                return;
+            }
+
+            if (selectedLoc && selectedLoc.lat !== undefined && selectedLoc.lng !== undefined && !isNaN(selectedLoc.lat) && !isNaN(selectedLoc.lng)) {
+                await renderRouteOnMap(parseFloat(selectedLoc.lat), parseFloat(selectedLoc.lng), `${selectedLoc.name} (${selectedLoc.secretaria})`);
+                return;
+            }
+
+            const btn = document.getElementById('btn-calc-dist');
+            const originalBtn = btn.innerHTML;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Pesquisando Destino...`;
+            btn.disabled = true;
+
+            try {
+                const candidates = await searchLocationCandidates(selectedLoc, inputSearch);
+
+                if (candidates.length === 0) {
+                    throw new Error("Nenhum endereço de destino foi localizado dentro de Mairiporã. Verifique o número, o CEP ou cadastre as coordenadas na aba Pontos & KMZ.");
+                }
+
+                if (candidates.length === 1 || silentIfAmbiguous) {
+                    await renderRouteOnMap(candidates[0].lat, candidates[0].lon, candidates[0].displayName);
+                } else {
+                    openAddressPickerModal(candidates, 'destination');
+                }
+
+            } catch (err) {
+                if (!silentIfAmbiguous) {
+                    showGpsError(`<p>${err.message || "Não foi possível localizar o endereço solicitado."}</p>`);
+                }
+            } finally {
+                btn.innerHTML = originalBtn;
+                btn.disabled = false;
+            }
+        }
+
+        function cleanAddressString(str) {
+            if (!str) return "";
+            let cleaned = str;
+            cleaned = cleaned.replace(/^[A-Z\s]+ - /i, '');
+            cleaned = cleaned.replace(/,\s*(PE|VER|DR|DRA|PROF|PROFA|ENG|CEL|CAP|MAJ|TEN|SGT|CB|SD|PADRE|MONS|DOM|STA|STO|SÃO|SAO)\b/gi, '');
+            cleaned = cleaned.replace(/\b(ESF|UBS|EM|CEM|CAPS|UPA|CRAS|CREAS|DTI|GGIM)\b/gi, '');
+            return cleaned.replace(/\s+/g, ' ').trim();
+        }
+
+        async function geocodeAddressCandidates(query) {
+            try {
+                const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&countrycodes=br&limit=5&addressdetails=1`;
+                const resp = await fetch(url, {
+                    headers: { 'Accept-Language': 'pt-BR' }
+                });
+                if (!resp.ok) return [];
+                const data = await resp.json();
+                return data
+                    .filter(item => {
+                        const disp = (item.display_name || '').toLowerCase();
+                        return disp.includes('mairiporã') || disp.includes('mairipora') || disp.includes('terra preta');
+                    })
+                    .map(item => ({
+                        lat: parseFloat(item.lat),
+                        lon: parseFloat(item.lon),
+                        displayName: item.display_name
+                    }));
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function openAddressPickerModal(candidates, targetRole = 'destination', customTitle = null) {
+            const listEl = document.getElementById('address-candidates-list');
+            const titleEl = document.getElementById('address-picker-title');
+            const subtitleEl = document.getElementById('address-picker-subtitle');
+            
+            listEl.innerHTML = '';
+
+            if (targetRole === 'origin') {
+                titleEl.innerHTML = `<i class="fa-solid fa-circle-dot text-emerald-400"></i> Confirme o Ponto de Partida (Origem)`;
+                subtitleEl.innerText = `Clique no endereço correto de onde o veículo vai sair:`;
+            } else {
+                titleEl.innerHTML = `<i class="fa-solid fa-location-crosshairs text-brand-500"></i> Confirme o Destino Encontrado`;
+                subtitleEl.innerText = `Clique no local correto para calcular a rota a partir de ${activeOrigin.shortName || activeOrigin.name}:`;
+            }
+
+            candidates.forEach((cand) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = "w-full text-left p-3 bg-gray-950 hover:bg-brand-500/10 hover:border-brand-500/40 border border-gray-800 rounded-xl transition space-y-1 group cursor-pointer";
+                btn.onclick = () => {
+                    if (targetRole === 'origin') {
+                        const label = customTitle || cand.displayName;
+                        updateActiveOrigin({
+                            name: label,
+                            shortName: label.split(',')[0],
+                            lat: cand.lat,
+                            lng: cand.lon
+                        }, originMode === 'prefeitura' ? "Ponto Prefeitura" : "Endereço Manual");
+                    } else {
+                        renderRouteOnMap(cand.lat, cand.lon, cand.displayName);
+                    }
+                    closeAddressPickerModal();
+                };
+
+                btn.innerHTML = `
+                    <div class="flex items-start gap-2.5">
+                        <div class="p-2 ${targetRole === 'origin' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-brand-500/10 text-brand-400'} rounded-lg mt-0.5">
+                            <i class="fa-solid fa-location-dot"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold text-gray-200 group-hover:text-brand-400 transition">${cand.displayName.split(',')[0]}</p>
+                            <p class="text-[11px] text-gray-400 leading-relaxed">${cand.displayName}</p>
+                        </div>
+                    </div>
+                `;
+                listEl.appendChild(btn);
+            });
+
+            document.getElementById('modal-address-picker').classList.remove('hidden');
+        }
+
+        function closeAddressPickerModal() {
+            document.getElementById('modal-address-picker').classList.add('hidden');
+        }
+
+        // --- CÁLCULO DE ROTAS PELAS VIAS (OSRM API) ---
+        async function renderRouteOnMap(destLat, destLng, labelText) {
+            if (!map) initMap();
+
+            activeDestination = {
+                name: labelText,
+                shortName: labelText.split(',')[0],
+                lat: parseFloat(destLat),
+                lng: parseFloat(destLng),
+                distanceKm: activeDestination?.distanceKm ?? null,
+                durationMin: activeDestination?.durationMin ?? null
+            };
+            updateLiveRouteSummaryUI(currentPosition?.lat, currentPosition?.lng);
+
+            if (destinationMarker) map.removeLayer(destinationMarker);
+            clearRoutePolylines();
+
+            if (dtiMarker) {
+                dtiMarker.setLatLng([activeOrigin.lat, activeOrigin.lng]);
+                dtiMarker.setPopupContent(`<b>PONTO DE PARTIDA:</b><br>${activeOrigin.name}<br><small style="color:#34d399;">Arraste o marcador para ajustar</small>`);
+            }
+
+            const destIcon = L.divIcon({
+                className: 'custom-dest-icon',
+                html: `<div style="background-color:#ef4444;width:24px;height:24px;border-radius:50%;border:3px solid white;box-shadow:0 0 12px rgba(239,68,68,0.9);display:flex;align-items:center;justify-content:center;color:white;font-size:11px;"><i class="fa-solid fa-flag-checkered"></i></div>`,
+                iconSize: [24, 24],
+                iconAnchor: [12, 12]
+            });
+
+            destinationMarker = L.marker([destLat, destLng], { icon: destIcon })
+                .addTo(map)
+                .bindPopup(`<b>DESTINO CONFIRMADO:</b><br>${labelText}`)
+                .openPopup();
+
+            const originShort = activeOrigin.shortName || activeOrigin.name.split(',')[0];
+            const destShort = labelText.split(',')[0];
+            document.getElementById('trip-destination').value = `${originShort} ➔ ${destShort}`;
+
+            try {
+                const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${activeOrigin.lng},${activeOrigin.lat};${destLng},${destLat}?overview=full&geometries=geojson&alternatives=true`;
+                const response = await fetch(osrmUrl);
+                const data = await response.json();
+
+                if (data.code === 'Ok' && data.routes && data.routes.length > 0) {
+                    availableRoutes = data.routes;
+                    selectedRouteIndex = 0;
+                    displayRoutesOnMap(destLat, destLng);
+                } else {
+                    fallbackStraightLine(destLat, destLng);
+                }
+            } catch (e) {
+                fallbackStraightLine(destLat, destLng);
+            }
+        }
+
+        function clearRoutePolylines() {
+            routePolylines.forEach(p => map.removeLayer(p));
+            routePolylines = [];
+        }
+
+        function displayRoutesOnMap(destLat, destLng) {
+            clearRoutePolylines();
+            const optionsContainer = document.getElementById('route-options-list');
+            optionsContainer.innerHTML = '';
+
+            const bounds = L.latLngBounds([
+                [activeOrigin.lat, activeOrigin.lng],
+                [destLat, destLng]
+            ]);
+
+            availableRoutes.forEach((route, index) => {
+                const isSelected = (index === selectedRouteIndex);
+                const coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
+                
+                const distanceKm = (route.distance / 1000).toFixed(2);
+                const durationMin = Math.round(route.duration / 60);
+
+                const polyline = L.polyline(coords, {
+                    color: isSelected ? '#0ea5e9' : '#64748b',
+                    weight: isSelected ? 6 : 4,
+                    opacity: isSelected ? 0.9 : 0.5,
+                    dashArray: isSelected ? null : '6, 6'
+                }).addTo(map);
+
+                polyline.on('click', () => selectRouteOption(index));
+                routePolylines.push(polyline);
+
+                const optBtn = document.createElement('button');
+                optBtn.type = 'button';
+                optBtn.onclick = () => selectRouteOption(index);
+                optBtn.className = `p-2.5 rounded-xl border text-left transition flex items-center justify-between ${
+                    isSelected 
+                        ? 'bg-brand-500/20 border-brand-500 text-white font-semibold shadow-md' 
+                        : 'bg-gray-950/60 border-gray-800 text-gray-400 hover:bg-gray-800/40 hover:text-gray-200'
+                }`;
+
+                const summaryName = route.legs[0]?.summary ? `via ${route.legs[0].summary}` : `Opção de Trajeto ${index + 1}`;
+
+                optBtn.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid ${isSelected ? 'fa-circle-dot text-brand-400' : 'fa-circle text-gray-600'} text-xs"></i>
+                        <div>
+                            <p class="text-xs font-bold leading-tight ${isSelected ? 'text-brand-300' : 'text-gray-300'}">${summaryName}</p>
+                            <span class="text-[10px] text-gray-400 font-normal">Estimativa: ~${durationMin} min</span>
+                        </div>
+                    </div>
+                    <span class="text-xs font-mono font-black ${isSelected ? 'text-emerald-400' : 'text-gray-400'}">${distanceKm} km</span>
+                `;
+
+                optionsContainer.appendChild(optBtn);
+            });
+
+            const selRoute = availableRoutes[selectedRouteIndex];
+            const selDistKm = (selRoute.distance / 1000).toFixed(2);
+            const selDuration = Math.round(selRoute.duration / 60);
+
+            if (activeDestination) {
+                activeDestination.distanceKm = parseFloat(selDistKm);
+                activeDestination.durationMin = selDuration;
+            }
+            updateLiveRouteSummaryUI(currentPosition?.lat, currentPosition?.lng);
+
+            document.getElementById('dist-result-box').classList.remove('hidden');
+            document.getElementById('calc-dist-val').innerText = `${selDistKm} km (~${selDuration} min pelas vias)`;
+
+            map.fitBounds(bounds, { padding: [50, 50] });
+        }
+
+        function selectRouteOption(index) {
+            selectedRouteIndex = index;
+            const destLoc = destinationMarker.getLatLng();
+            displayRoutesOnMap(destLoc.lat, destLoc.lng);
+        }
+
+        function fallbackStraightLine(destLat, destLng) {
+            clearRoutePolylines();
+            const distKm = calculateHaversineDistance(activeOrigin.lat, activeOrigin.lng, destLat, destLng);
+
+            const polyline = L.polyline([
+                [activeOrigin.lat, activeOrigin.lng],
+                [destLat, destLng]
+            ], { color: '#0ea5e9', weight: 4, opacity: 0.85, dashArray: '6, 6' }).addTo(map);
+
+            routePolylines.push(polyline);
+
+            if (activeDestination) {
+                activeDestination.distanceKm = Number(distKm.toFixed(2));
+                activeDestination.durationMin = null;
+            }
+            updateLiveRouteSummaryUI(currentPosition?.lat, currentPosition?.lng);
+
+            document.getElementById('route-options-list').innerHTML = `
+                <div class="col-span-2 text-xs text-amber-400 bg-amber-500/10 p-2 rounded-lg border border-amber-500/20">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Vias não mapeadas diretamente; calculando distância linear (Haversine).
+                </div>
+            `;
+
+            document.getElementById('dist-result-box').classList.remove('hidden');
+            document.getElementById('calc-dist-val').innerText = `${distKm.toFixed(2)} km (Linha Reta)`;
+
+            map.fitBounds(L.latLngBounds([
+                [activeOrigin.lat, activeOrigin.lng],
+                [destLat, destLng]
+            ]), { padding: [50, 50] });
+        }
+
+        function calculateHaversineDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                      Math.sin(dLon/2) * Math.sin(dLon/2);
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+        }
+
+        function updateTimer() {
+            if (!trackingStartTime) return;
+            const now = new Date();
+            const diffMs = now - trackingStartTime;
+            const secs = Math.floor((diffMs / 1000) % 60);
+            const mins = Math.floor((diffMs / (1000 * 60)) % 60);
+            const hrs = Math.floor(diffMs / (1000 * 60 * 60));
+
+            document.getElementById('gps-timer').innerText = 
+                `${String(hrs).padStart(2,'0')}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+        }
+
+        // --- LANÇAMENTOS / HISTÓRICO (SUPABASE + CACHE LOCAL) ---
+        async function loadLogs() {
+            setCloudStatus('syncing');
+            try {
+                const { data, error } = await sbClient
+                    .from('fleet_logs')
+                    .select('*')
+                    .order('datetime', { ascending: false });
+
+                if (!error && data) {
+                    logs = data.map(row => ({
+                        id: row.id,
+                        datetime: row.datetime,
+                        driver: row.driver,
+                        type: row.type,
+                        destination: row.destination,
+                        kmStart: row.km_start,
+                        kmEnd: row.km_end,
+                        kmDiff: row.km_diff,
+                        liters: row.liters,
+                        price: row.price,
+                        notes: row.notes
+                    }));
+                    localStorage.setItem('fleet_logs_v1', JSON.stringify(logs));
+                    setCloudStatus('online');
+                    return;
+                } else if (error) {
+                    console.error("Supabase loadLogs error:", error);
+                }
+            } catch (e) {}
+
+            setCloudStatus('offline');
+            const saved = localStorage.getItem('fleet_logs_v1');
+            if (saved) {
+                try { logs = JSON.parse(saved); } catch(e) { logs = []; }
+            }
+        }
+
+        function saveLogsToStorage() {
+            localStorage.setItem('fleet_logs_v1', JSON.stringify(logs));
+        }
+
+        function renderLogsTable() {
+            const tbody = document.getElementById('logs-table-body');
+            const mobileContainer = document.getElementById('logs-mobile-list');
+
+            if (tbody) tbody.innerHTML = '';
+            if (mobileContainer) mobileContainer.innerHTML = '';
+
+            if (logs.length === 0) {
+                if (tbody) tbody.innerHTML = `<tr><td colspan="11" class="p-4 text-center text-gray-500">Nenhum registro cadastrado.</td></tr>`;
+                if (mobileContainer) mobileContainer.innerHTML = `<div class="p-4 text-center text-xs text-gray-500">Nenhum registro cadastrado.</div>`;
+                return;
+            }
+
+            logs.forEach((log, idx) => {
+                const media = (log.liters && log.kmDiff) ? (log.kmDiff / log.liters).toFixed(2) : '--';
+                
+                if (tbody) {
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-gray-800/40 transition";
+                    tr.innerHTML = `
+                        <td class="p-3.5">${new Date(log.datetime).toLocaleString('pt-BR')}</td>
+                        <td class="p-3.5 font-semibold text-white">${escapeHTML(log.driver)}</td>
+                        <td class="p-3.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${log.type === 'Abastecimento' ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-brand-500/20 text-brand-400 border border-brand-500/30'}">${escapeHTML(log.type)}</span></td>
+                        <td class="p-3.5 text-gray-300">${escapeHTML(log.destination || '--')}</td>
+                        <td class="p-3.5 text-right font-mono">${log.kmStart || '--'}</td>
+                        <td class="p-3.5 text-right font-mono">${log.kmEnd || '--'}</td>
+                        <td class="p-3.5 text-right font-mono font-bold text-brand-400">${log.kmDiff || '--'} km</td>
+                        <td class="p-3.5 text-right font-mono">${log.liters ? log.liters + ' L' : '--'}</td>
+                        <td class="p-3.5 text-right font-mono">${log.price ? 'R$ ' + parseFloat(log.price).toFixed(2) : '--'}</td>
+                        <td class="p-3.5 text-center font-mono font-bold text-emerald-400">${media}</td>
+                        <td class="p-3.5 text-center">
+                            <button onclick="deleteLog(${idx})" class="text-rose-400 hover:text-rose-300 px-2 py-1"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                }
+
+                if (mobileContainer) {
+                    const card = document.createElement('div');
+                    card.className = "p-3.5 space-y-2.5 bg-gray-900/60";
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-gray-400">${new Date(log.datetime).toLocaleString('pt-BR')}</span>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${log.type === 'Abastecimento' ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-brand-500/20 text-brand-400 border border-brand-500/30'}">${escapeHTML(log.type)}</span>
+                                <button onclick="deleteLog(${idx})" class="text-rose-400 hover:text-rose-300 p-1"><i class="fa-solid fa-trash text-xs"></i></button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-bold text-sm text-white">${escapeHTML(log.driver)}</h4>
+                            <span class="text-xs font-bold text-brand-400 font-mono">${log.kmDiff ? log.kmDiff + ' km' : '--'}</span>
+                        </div>
+                        <p class="text-xs text-gray-300"><i class="fa-solid fa-location-dot text-gray-500 text-[11px] mr-1"></i> ${escapeHTML(log.destination || 'Sem destino cadastrado')}</p>
+                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-gray-800 text-[11px] text-gray-400">
+                            <div>Km Início/Fim: <span class="text-gray-200 font-mono">${log.kmStart || '--'} / ${log.kmEnd || '--'}</span></div>
+                            <div class="text-right">Média: <span class="text-emerald-400 font-bold font-mono">${media} km/L</span></div>
+                        </div>
+                    `;
+                    mobileContainer.appendChild(card);
+                }
+            });
+        }
+
+        function setDefaultDate() {
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.getElementById('log-datetime').value = now.toISOString().slice(0, 16);
+        }
+
+        function toggleLogTypeFields() {
+            const type = document.getElementById('log-type').value;
+            document.getElementById('fuel-fields').classList.toggle('hidden', type !== 'Abastecimento');
+        }
+
+        function calcKmDiff() {
+            const start = parseFloat(document.getElementById('log-km-start').value);
+            const end = parseFloat(document.getElementById('log-km-end').value);
+            if (!isNaN(start) && !isNaN(end) && end >= start) {
+                document.getElementById('log-km-diff').value = (end - start).toFixed(2);
+            }
+        }
+
+        function openLogModal() {
+            document.getElementById('form-log').reset();
+            setDefaultDate();
+            toggleLogTypeFields();
+            document.getElementById('modal-log').classList.remove('hidden');
+        }
+
+        function closeLogModal() {
+            document.getElementById('modal-log').classList.add('hidden');
+        }
+
+        async function saveLog(e) {
+            e.preventDefault();
+            const newLog = {
+                datetime: document.getElementById('log-datetime').value,
+                driver: document.getElementById('log-driver').value.trim(),
+                type: document.getElementById('log-type').value,
+                destination: document.getElementById('trip-destination').value.trim(),
+                kmStart: parseFloat(document.getElementById('log-km-start').value) || null,
+                kmEnd: parseFloat(document.getElementById('log-km-end').value) || null,
+                kmDiff: parseFloat(document.getElementById('log-km-diff').value) || null,
+                liters: parseFloat(document.getElementById('log-liters').value) || null,
+                price: parseFloat(document.getElementById('log-price').value) || null,
+                notes: document.getElementById('log-notes').value.trim()
+            };
+
+            setCloudStatus('syncing');
+            let savedToCloud = false;
+            try {
+                const { data, error } = await sbClient
+                    .from('fleet_logs')
+                    .insert([{
+                        datetime: newLog.datetime,
+                        driver: newLog.driver,
+                        type: newLog.type,
+                        destination: newLog.destination,
+                        km_start: newLog.kmStart,
+                        km_end: newLog.kmEnd,
+                        km_diff: newLog.kmDiff,
+                        liters: newLog.liters,
+                        price: newLog.price,
+                        notes: newLog.notes
+                    }])
+                    .select();
+
+                if (!error && data && data[0]) {
+                    newLog.id = data[0].id;
+                    savedToCloud = true;
+                    setCloudStatus('online');
+                } else {
+                    console.error("Erro ao salvar log no Supabase:", error);
+                    setCloudStatus('offline', error?.code || 'Erro');
+                }
+            } catch (err) {
+                setCloudStatus('offline');
+            }
+
+            logs.unshift(newLog);
+            saveLogsToStorage();
+            renderLogsTable();
+            closeLogModal();
+            showToast(savedToCloud ? "Registro salvo no Supabase e localmente!" : "Salvo localmente (verifique tabela fleet_logs no Supabase).");
+        }
+
+        async function deleteLog(idx) {
+            if (confirm("Deseja excluir este registro?")) {
+                const targetLog = logs[idx];
+                if (targetLog && targetLog.id) {
+                    setCloudStatus('syncing');
+                    try {
+                        const { error } = await sbClient
+                            .from('fleet_logs')
+                            .delete()
+                            .eq('id', targetLog.id);
+                        setCloudStatus(error ? 'offline' : 'online');
+                    } catch (err) {
+                        setCloudStatus('offline');
+                    }
+                }
+                logs.splice(idx, 1);
+                saveLogsToStorage();
+                renderLogsTable();
+                showToast("Registro excluído.");
+            }
+        }
+
+        // --- IMPORTAÇÃO DE PLANILHA EXCEL (.XLSX) ---
+        function handleExcelImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+
+                    if (!jsonData || jsonData.length === 0) {
+                        showToast("A planilha selecionada está vazia.", true);
+                        return;
+                    }
+
+                    const importedLocations = [];
+
+                    jsonData.forEach(row => {
+                        const getVal = (...keys) => {
+                            for (const k of keys) {
+                                const foundKey = Object.keys(row).find(rk => rk.trim().toLowerCase() === k.toLowerCase());
+                                if (foundKey && row[foundKey] !== undefined && row[foundKey] !== "") {
+                                    return String(row[foundKey]).trim();
+                                }
+                            }
+                            return "";
+                        };
+
+                        const secretaria = getVal("Secretaria", "SEC", "Departamento", "Pasta") || "GERAL";
+                        const name = getVal("Local", "Nome", "Unidade", "Prédio", "Ponto") || "Ponto Não Identificado";
+                        const address = getVal("Endereço", "Endereco", "Rua", "Logradouro", "Av") || "";
+                        const number = getVal("Número", "Numero", "Num", "Nº") || "SN";
+                        const neighborhood = getVal("Bairro", "Região", "Distrito") || "Mairiporã";
+                        const rawCep = getVal("CEP", "Cep");
+                        const phone = getVal("Telefone", "Tel", "Contato", "Fone") || "";
+                        const rawLat = getVal("Latitude", "Lat");
+                        const rawLng = getVal("Longitude", "Lng", "Lon");
+
+                        if (name || address) {
+                            importedLocations.push({
+                                secretaria: secretaria.toUpperCase(),
+                                name: name,
+                                address: address,
+                                number: number,
+                                neighborhood: neighborhood,
+                                cepFormatted: formatCep(rawCep),
+                                phone: phone,
+                                lat: rawLat && !isNaN(parseFloat(rawLat)) ? parseFloat(rawLat) : undefined,
+                                lng: rawLng && !isNaN(parseFloat(rawLng)) ? parseFloat(rawLng) : undefined,
+                                source: file.name
+                            });
+                        }
+                    });
+
+                    if (importedLocations.length === 0) {
+                        showToast("Nenhum ponto válido encontrado na planilha.", true);
+                        return;
+                    }
+
+                    const replaceAll = confirm(`Foram encontrados ${importedLocations.length} pontos na planilha.\n\nClique em OK para SUBSTITUIR toda a lista atual.\nClique em CANCELAR para APENAS ADICIONAR (mesclar) aos pontos existentes.`);
+
+                    if (replaceAll) {
+                        locations = importedLocations;
+                    } else {
+                        locations = [...locations, ...importedLocations];
+                    }
+
+                    await saveLocations();
+                    updatePointsBadge();
+                    updateCategoryFilterDropdown();
+                    populatePrefeituraDropdown();
+                    renderLocationsTable();
+                    showToast(`${importedLocations.length} pontos importados do Excel!`);
+                } catch (err) {
+                    showToast("Erro ao processar o arquivo Excel.", true);
+                } finally {
+                    event.target.value = "";
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // --- EXPORTAÇÕES E BACKUP UNIFICADO ---
+        function exportLogsToCSV() {
+            if (logs.length === 0) {
+                showToast("Não há registros no histórico para exportar.", true);
+                return;
+            }
+
+            let csv = "Data/Hora;Motorista;Tipo;Destino;Km Inicial;Km Final;Km Rodado;Litros;Valor R$;Observacoes\n";
+            logs.forEach(l => {
+                csv += `"${l.datetime}";"${l.driver}";"${l.type}";"${l.destination || ''}";"${l.kmStart || ''}";"${l.kmEnd || ''}";"${l.kmDiff || ''}";"${l.liters || ''}";"${l.price || ''}";"${l.notes || ''}"\n`;
+            });
+
+            downloadFile("\ufeff" + csv, `Controle_Frota_Mairipora_${getDateTag()}.csv`, 'text/csv;charset=utf-8;');
+            showToast("CSV da frota exportado!");
+        }
+
+        function exportLocationsCSV() {
+            if (locations.length === 0) {
+                showToast("Nenhuma localidade para exportar.", true);
+                return;
+            }
+            const header = ['Secretaria_Pasta', 'Nome', 'Endereco', 'Numero', 'Bairro', 'CEP', 'Latitude', 'Longitude', 'Descricao', 'Origem'];
+            const rows = locations.map(l => [
+                `"${(l.secretaria || '').replace(/"/g, '""')}"`,
+                `"${(l.name || '').replace(/"/g, '""')}"`,
+                `"${(l.address || '').replace(/"/g, '""')}"`,
+                `"${(l.number || '').replace(/"/g, '""')}"`,
+                `"${(l.neighborhood || '').replace(/"/g, '""')}"`,
+                `"${(l.cepFormatted || '').replace(/"/g, '""')}"`,
+                l.lat !== undefined ? l.lat : '',
+                l.lng !== undefined ? l.lng : '',
+                `"${(l.description || '').replace(/"/g, '""')}"`,
+                `"${(l.source || '').replace(/"/g, '""')}"`
+            ].join(';'));
+
+            downloadFile('\ufeff' + [header.join(';'), ...rows].join('\n'), `Pontos_KMZ_Mairipora_${getDateTag()}.csv`, 'text/csv;charset=utf-8;');
+            showToast("Planilha CSV de localidades exportada!");
+        }
+
+        function exportLocationsKML() {
+            const withCoords = locations.filter(l => l.lat !== undefined && l.lng !== undefined && !isNaN(l.lat) && !isNaN(l.lng));
+            if (withCoords.length === 0) {
+                showToast("Nenhum ponto possui coordenadas GPS (Latitude/Longitude) para gerar KML.", true);
+                return;
+            }
+
+            const placemarks = withCoords.map(l => `
+    <Placemark>
+      <name>${escapeXML(l.name)}</name>
+      <description>${escapeXML(l.description || l.address || l.secretaria || '')}</description>
+      <Point>
+        <coordinates>${l.lng},${l.lat},0</coordinates>
+      </Point>
+    </Placemark>`).join('');
+
+            const kml = `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Localidades Consolidadas Mairiporã</name>${placemarks}
+  </Document>
+</kml>`;
+
+            downloadFile(kml, `Localidades_Consolidadas_${getDateTag()}.kml`, 'application/vnd.google-earth.kml+xml');
+            showToast(`${withCoords.length} pontos exportados em KML!`);
+        }
+
+        function backupLocationsJSON() {
+            if (locations.length === 0) {
+                showToast("Não há localidades para exportar.", true);
+                return;
+            }
+            downloadFile(JSON.stringify(locations, null, 2), `Backup_Pontos_KMZ_${getDateTag()}.json`, 'application/json');
+            showToast("Backup JSON baixado!");
+        }
+
+        async function restoreLocationsJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            try {
+                const data = JSON.parse(await file.text());
+                if (!Array.isArray(data)) throw new Error('Formato inválido');
+                const normalized = data.map(item => ({
+                    secretaria: (item.secretaria || item.category || 'KMZ').toUpperCase(),
+                    name: item.name || 'Ponto Importado',
+                    address: item.address || item.description || '',
+                    number: item.number || 'SN',
+                    neighborhood: item.neighborhood || 'Mairiporã',
+                    cepFormatted: item.cepFormatted || '07600-000',
+                    phone: item.phone || '',
+                    lat: item.lat !== undefined ? parseFloat(item.lat) : undefined,
+                    lng: item.lng !== undefined ? parseFloat(item.lng) : undefined,
+                    description: item.description || '',
+                    source: item.source || 'Backup JSON'
+                }));
+                locations = normalized;
+                await saveLocations();
+                updatePointsBadge();
+                updateCategoryFilterDropdown();
+                populatePrefeituraDropdown();
+                renderLocationsTable();
+                showToast(`${locations.length} localidades restauradas do backup!`);
+            } catch (err) {
+                showToast("Arquivo JSON inválido.", true);
+            } finally {
+                event.target.value = "";
+            }
+        }
+
+        function downloadFile(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function getDateTag() {
+            return new Date().toISOString().slice(0, 10);
+        }
+
+        function escapeHTML(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function escapeXML(str) {
+            return escapeHTML(str).replace(/'/g, '&apos;');
+        }
+    </script>
+</body>
+</html>
