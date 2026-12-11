@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FleetControl Mairiporã & KMZ - Gestão de Frota, Rotas e Localidades</title>
-    
+
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -79,16 +79,16 @@
 
             <!-- Navegação Principal Móvel / Desktop -->
             <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 custom-scrollbar">
-                <button onclick="switchTab('gps')" id="nav-gps" class="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-brand-600 text-white shadow-lg shadow-brand-600/20 transition flex items-center gap-1.5 shrink-0 min-h-[42px]">
+                <button type="button" onclick="switchTab('gps')" id="nav-gps" class="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-brand-600 text-white shadow-lg shadow-brand-600/20 transition flex items-center gap-1.5 shrink-0 min-h-[42px]">
                     <i class="fa-solid fa-route"></i> <span>GPS & Rotas</span>
                 </button>
-                <button onclick="switchTab('logs')" id="nav-logs" class="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-gray-800 text-gray-300 hover:bg-gray-700 transition flex items-center gap-1.5 shrink-0 min-h-[42px]">
+                <button type="button" onclick="switchTab('logs')" id="nav-logs" class="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-gray-800 text-gray-300 hover:bg-gray-700 transition flex items-center gap-1.5 shrink-0 min-h-[42px]">
                     <i class="fa-solid fa-gas-pump"></i> <span>Histórico KM</span>
                 </button>
-                <button onclick="switchTab('locations')" id="nav-locations" class="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-gray-800 text-gray-300 hover:bg-gray-700 transition flex items-center gap-1.5 shrink-0 min-h-[42px]">
+                <button type="button" onclick="switchTab('locations')" id="nav-locations" class="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-gray-800 text-gray-300 hover:bg-gray-700 transition flex items-center gap-1.5 shrink-0 min-h-[42px]">
                     <i class="fa-solid fa-earth-americas"></i> <span>Pontos & KMZ</span>
                 </button>
-                <button onclick="exportLogsToCSV()" class="px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1.5 shrink-0 min-h-[42px]" title="Exportar histórico de viagens/abastecimentos em CSV">
+                <button type="button" onclick="exportLogsToCSV()" class="px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1.5 shrink-0 min-h-[42px]" title="Exportar histórico de viagens/abastecimentos em CSV">
                     <i class="fa-solid fa-file-csv text-sm"></i> <span class="hidden sm:inline">CSV Frota</span>
                 </button>
             </div>
@@ -133,7 +133,7 @@
                         <!-- Destino Alvo & Rota Calculada -->
                         <div id="live-route-target-box" class="bg-brand-950/35 border border-brand-500/25 rounded-xl p-3 space-y-1.5 text-[11px] sm:text-xs">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-brand-300 font-semibold flex items-center gap-1.5">
+                                <span id="live-route-mode-label" class="text-brand-300 font-semibold flex items-center gap-1.5">
                                     <i class="fa-solid fa-flag-checkered text-rose-400"></i> Destino Escolhido:
                                 </span>
                                 <span id="live-route-eta" class="text-emerald-400 font-mono font-bold">--</span>
@@ -164,10 +164,10 @@
 
                     <!-- Botões de Ação do Rastreamento -->
                     <div class="grid grid-cols-2 gap-2.5 pt-2">
-                        <button id="btn-start-gps" onclick="startTracking()" class="py-3 px-3 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 font-semibold text-white text-xs sm:text-sm rounded-xl transition flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-900/30 min-h-[48px]">
+                        <button type="button" id="btn-start-gps" onclick="startTracking()" class="py-3 px-3 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 font-semibold text-white text-xs sm:text-sm rounded-xl transition flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-900/30 min-h-[48px]">
                             <i class="fa-solid fa-play"></i> Iniciar
                         </button>
-                        <button id="btn-stop-gps" onclick="stopTracking()" disabled class="py-3 px-3 bg-rose-600/50 hover:bg-rose-600 font-semibold text-white text-xs sm:text-sm rounded-xl transition flex items-center justify-center gap-1.5 opacity-50 cursor-not-allowed min-h-[48px]">
+                        <button type="button" id="btn-stop-gps" onclick="stopTracking()" disabled class="py-3 px-3 bg-rose-600/50 hover:bg-rose-600 font-semibold text-white text-xs sm:text-sm rounded-xl transition flex items-center justify-center gap-1.5 opacity-50 cursor-not-allowed min-h-[48px]">
                             <i class="fa-solid fa-stop"></i> Parar
                         </button>
                     </div>
@@ -196,7 +196,7 @@
                             <h2 class="text-sm sm:text-base font-semibold text-white flex items-center gap-2">
                                 <i class="fa-solid fa-calculator text-brand-500"></i> Calculadora de Rotas & Mapa Unificado
                             </h2>
-                            <p class="text-[11px] sm:text-xs text-gray-400">Escolha pontos da Prefeitura, localidades importadas do KMZ ou busque por endereço/CEP</p>
+                            <p class="text-[11px] sm:text-xs text-gray-400">Escolha pontos da Prefeitura, Postos de Combustível, localidades KMZ ou busque por endereço/CEP</p>
                         </div>
                         <div class="flex items-center gap-2">
                             <label class="inline-flex items-center gap-1.5 text-xs text-gray-300 bg-gray-950 border border-gray-800 px-2.5 py-1.5 rounded-lg cursor-pointer hover:border-brand-500/50 transition">
@@ -216,7 +216,7 @@
                                 </label>
                                 <span id="origin-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">DTI Padrão</span>
                             </div>
-                            
+
                             <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                                 <button type="button" id="orig-btn-dti" onclick="setOriginMode('dti')" class="py-2 px-2 rounded-lg text-[11px] font-semibold bg-emerald-600 text-white border border-emerald-500 transition flex items-center justify-center gap-1.5 min-h-[38px]">
                                     <i class="fa-solid fa-building"></i> DTI (535)
@@ -235,16 +235,25 @@
                             <!-- Sub-campo: Ponto da Prefeitura / KMZ como Origem -->
                             <div id="origin-prefeitura-box" class="hidden pt-1">
                                 <select id="origin-select" onchange="onOriginPrefeituraChange()" class="w-full bg-gray-900 border border-gray-700 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-emerald-500 min-h-[42px]">
-                                    <option value="">-- Selecione o Ponto de Partida (Prefeitura ou KMZ) --</option>
+                                    <option value="">-- Selecione o Ponto de Partida (Prefeitura, Posto ou KMZ) --</option>
                                 </select>
                             </div>
 
-                            <!-- Sub-campo: Endereço/CEP digitado como Origem -->
-                            <div id="origin-custom-box" class="hidden pt-1 flex gap-2">
-                                <input type="text" id="origin-custom-input" placeholder="Digite o endereço, CEP ou lat,lng de saída..." class="flex-1 bg-gray-900 border border-gray-700 rounded-xl py-2 px-3 text-xs text-gray-200 placeholder-gray-500 focus:outline-none focus:border-emerald-500 min-h-[42px]">
-                                <button type="button" id="btn-confirm-origin" onclick="resolveCustomOrigin()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-xl transition shrink-0 min-h-[42px]">
-                                    Definir
-                                </button>
+                            <!-- Sub-campo: Nome do local / endereço / CEP digitado como Origem -->
+                            <div id="origin-custom-box" class="hidden pt-1 relative space-y-1.5">
+                                <div class="flex gap-2">
+                                    <div class="relative flex-1">
+                                        <input type="text" id="origin-custom-input" oninput="handlePlaceAutocomplete('origin')" onfocus="handlePlaceAutocomplete('origin')" autocomplete="off" placeholder="Digite o nome do local, rua, CEP ou lat,lng de partida..." class="w-full bg-gray-900 border border-gray-700 rounded-xl py-2 pl-8 pr-3 text-xs text-gray-200 placeholder-gray-500 focus:outline-none focus:border-emerald-500 min-h-[42px]">
+                                        <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-3 text-gray-500 text-xs"></i>
+                                    </div>
+                                    <button type="button" id="btn-search-origin" onclick="searchAndPickPlace('origin')" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-emerald-300 border border-gray-700 text-xs font-semibold rounded-xl transition shrink-0 min-h-[42px]" title="Pesquisar nome do local">
+                                        <i class="fa-solid fa-magnifying-glass"></i>
+                                    </button>
+                                    <button type="button" id="btn-confirm-origin" onclick="resolveCustomOrigin()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-xl transition shrink-0 min-h-[42px]">
+                                        Definir
+                                    </button>
+                                </div>
+                                <div id="origin-autocomplete-list" class="hidden bg-gray-900 border border-emerald-500/30 rounded-xl max-h-48 overflow-y-auto custom-scrollbar divide-y divide-gray-800 shadow-2xl z-30"></div>
                             </div>
                         </div>
 
@@ -252,18 +261,26 @@
                         <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
                             <div class="md:col-span-12">
                                 <label class="block text-[11px] sm:text-xs font-medium text-brand-400 mb-1 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-flag-checkered"></i> Destino (Ponto Cadastrado, Localidade KMZ ou Endereço):
+                                    <i class="fa-solid fa-flag-checkered"></i> Destino (Ponto Cadastrado, Posto de Combustível, Localidade KMZ ou Endereço):
                                 </label>
                                 <select id="calc-select" onchange="onPrefeituraSelectChange()" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs sm:text-sm text-gray-200 focus:outline-none focus:border-brand-500 min-h-[44px]">
-                                    <option value="">-- Escolha um Ponto Salvo / KMZ ou digite no campo abaixo --</option>
+                                    <option value="">-- Escolha um Ponto Salvo / Posto / KMZ ou digite no campo abaixo --</option>
                                 </select>
                             </div>
                             <div class="md:col-span-8 relative">
-                                <input type="text" id="calc-address" oninput="onDestinationInputChange()" placeholder="Ou digite o destino, Endereço, CEP ou Coordenadas..." class="w-full bg-gray-950 border border-gray-800 rounded-xl py-2.5 pl-9 pr-3 text-xs sm:text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-brand-500 min-h-[44px]">
-                                <i class="fa-solid fa-magnifying-glass absolute left-3 top-3.5 text-gray-500 text-xs sm:text-sm"></i>
+                                <div class="flex gap-1.5">
+                                    <div class="relative flex-1">
+                                        <input type="text" id="calc-address" oninput="onDestinationInputChange(); handlePlaceAutocomplete('destination');" onfocus="handlePlaceAutocomplete('destination')" autocomplete="off" placeholder="Digite o nome do local, destino, Endereço, CEP ou Coordenadas..." class="w-full bg-gray-950 border border-gray-800 rounded-xl py-2.5 pl-9 pr-3 text-xs sm:text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-3.5 text-gray-500 text-xs sm:text-sm"></i>
+                                    </div>
+                                    <button type="button" onclick="searchAndPickPlace('destination')" title="Pesquisar nome do local e escolher o correto" class="px-3 py-2 bg-gray-900 hover:bg-gray-800 text-brand-300 border border-gray-800 rounded-xl text-xs font-semibold transition shrink-0 min-h-[44px] flex items-center gap-1">
+                                        <i class="fa-solid fa-list-check"></i> <span class="hidden sm:inline">Buscar Local</span>
+                                    </button>
+                                </div>
+                                <div id="destination-autocomplete-list" class="hidden mt-1.5 bg-gray-900 border border-brand-500/30 rounded-xl max-h-52 overflow-y-auto custom-scrollbar divide-y divide-gray-800 shadow-2xl z-30"></div>
                             </div>
                             <div class="md:col-span-4">
-                                <button id="btn-calc-dist" onclick="calculateDistance()" class="w-full h-full py-2.5 px-3 bg-brand-600 hover:bg-brand-500 text-white font-medium text-xs sm:text-sm rounded-xl transition flex items-center justify-center gap-2 shadow-md shadow-brand-900/30 min-h-[44px]">
+                                <button type="button" id="btn-calc-dist" onclick="calculateDistance()" class="w-full h-full py-2.5 px-3 bg-brand-600 hover:bg-brand-500 text-white font-medium text-xs sm:text-sm rounded-xl transition flex items-center justify-center gap-2 shadow-md shadow-brand-900/30 min-h-[44px]">
                                     <i class="fa-solid fa-route"></i> Calcular Rota
                                 </button>
                             </div>
@@ -279,11 +296,9 @@
                             </div>
                             <strong id="calc-dist-val" class="text-sm sm:text-base text-emerald-400 font-bold">0.00 km</strong>
                         </div>
-                        
+
                         <!-- Lista de Opções de Rota para o Motorista -->
-                        <div id="route-options-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                            <!-- Preenchido dinamicamente com as opções de rota -->
-                        </div>
+                        <div id="route-options-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1"></div>
                     </div>
 
                     <!-- Elemento do Mapa Leaflet -->
@@ -302,13 +317,16 @@
                     <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
                         <i class="fa-solid fa-rectangle-list text-brand-500"></i> Registro de Viagens & Abastecimento
                     </h2>
-                    <p class="text-[11px] sm:text-xs text-gray-400">Controle simplificado de quilometragem, motorista, custos e médias</p>
+                    <p class="text-[11px] sm:text-xs text-gray-400">Controle simplificado de quilometragem, motorista, veículo, custos e médias</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="exportLogsToCSV()" class="px-3.5 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white font-medium text-xs sm:text-sm rounded-xl transition flex items-center justify-center gap-2 min-h-[44px]">
+                    <button type="button" onclick="openPrintReportModal()" class="px-3.5 py-2.5 bg-rose-700 hover:bg-rose-600 text-white font-medium text-xs sm:text-sm rounded-xl transition flex items-center justify-center gap-2 shadow-lg shadow-rose-900/20 min-h-[44px]">
+                        <i class="fa-solid fa-file-pdf"></i> Imprimir (PDF)
+                    </button>
+                    <button type="button" onclick="exportLogsToCSV()" class="px-3.5 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white font-medium text-xs sm:text-sm rounded-xl transition flex items-center justify-center gap-2 min-h-[44px]">
                         <i class="fa-solid fa-file-csv"></i> Exportar CSV
                     </button>
-                    <button onclick="openLogModal()" class="px-4 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-medium text-xs sm:text-sm rounded-xl transition flex items-center justify-center gap-2 shadow-lg shadow-brand-600/20 min-h-[44px]">
+                    <button type="button" onclick="openLogModal()" class="px-4 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-medium text-xs sm:text-sm rounded-xl transition flex items-center justify-center gap-2 shadow-lg shadow-brand-600/20 min-h-[44px]">
                         <i class="fa-solid fa-plus"></i> Novo Lançamento
                     </button>
                 </div>
@@ -322,6 +340,7 @@
                             <tr>
                                 <th class="p-3.5">Data / Hora</th>
                                 <th class="p-3.5">Motorista</th>
+                                <th class="p-3.5">Veículo</th>
                                 <th class="p-3.5">Tipo</th>
                                 <th class="p-3.5">Destino / Local</th>
                                 <th class="p-3.5 text-right">Km Início</th>
@@ -347,63 +366,68 @@
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <div>
                     <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
-                        <i class="fa-solid fa-earth-americas text-brand-500"></i> Base Unificada de Pontos & Localidades KMZ
+                        <i class="fa-solid fa-earth-americas text-brand-500"></i> Base Unificada de Pontos, Postos & Localidades KMZ
                     </h2>
                     <p class="text-[11px] sm:text-xs text-gray-400">Importe arquivos .KMZ/.KML ou planilhas .XLSX, gerencie coordenadas exatas e exporte backups</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <input type="file" id="kmz-import-input" accept=".kmz,.kml" multiple class="hidden" onchange="handleKmzFiles(event.target.files)">
-                    <button onclick="document.getElementById('kmz-import-input').click()" class="px-3 py-2 bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold rounded-xl transition flex items-center justify-center gap-1.5 shadow-md shadow-brand-600/20 min-h-[40px]">
+                    <button type="button" onclick="document.getElementById('kmz-import-input').click()" class="px-3 py-2 bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold rounded-xl transition flex items-center justify-center gap-1.5 shadow-md shadow-brand-600/20 min-h-[40px]">
                         <i class="fa-solid fa-file-zipper"></i> Importar KMZ / KML
                     </button>
 
                     <input type="file" id="import-excel-input" accept=".xlsx, .xls" class="hidden" onchange="handleExcelImport(event)">
-                    <button onclick="document.getElementById('import-excel-input').click()" class="px-3 py-2 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-medium rounded-xl transition flex items-center justify-center gap-1.5 min-h-[40px]">
+                    <button type="button" onclick="document.getElementById('import-excel-input').click()" class="px-3 py-2 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-medium rounded-xl transition flex items-center justify-center gap-1.5 min-h-[40px]">
                         <i class="fa-solid fa-file-excel"></i> Excel (.xlsx)
                     </button>
 
-                    <button onclick="openLocationModal()" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-white text-xs font-medium rounded-xl border border-gray-700 transition flex items-center justify-center gap-1.5 min-h-[40px]">
-                        <i class="fa-solid fa-plus"></i> Novo Manual
+                    <button type="button" id="btn-add-new-point" onclick="openLocationModal()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5 shadow-md shadow-emerald-900/30 min-h-[40px]">
+                        <i class="fa-solid fa-plus"></i> Adicionar Novo Ponto
                     </button>
 
-                    <button onclick="exportLocationsCSV()" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-medium rounded-xl border border-gray-700 transition flex items-center justify-center gap-1.5 min-h-[40px]">
+                    <button type="button" onclick="exportLocationsCSV()" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-medium rounded-xl border border-gray-700 transition flex items-center justify-center gap-1.5 min-h-[40px]">
                         <i class="fa-solid fa-table"></i> CSV
                     </button>
 
-                    <button onclick="exportLocationsKML()" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-medium rounded-xl border border-gray-700 transition flex items-center justify-center gap-1.5 min-h-[40px]">
+                    <button type="button" onclick="exportLocationsKML()" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-medium rounded-xl border border-gray-700 transition flex items-center justify-center gap-1.5 min-h-[40px]">
                         <i class="fa-solid fa-globe"></i> Exportar KML
                     </button>
 
-                    <button onclick="backupLocationsJSON()" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-medium rounded-xl border border-gray-700 transition flex items-center justify-center gap-1.5 min-h-[40px]">
+                    <button type="button" onclick="backupLocationsJSON()" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-medium rounded-xl border border-gray-700 transition flex items-center justify-center gap-1.5 min-h-[40px]">
                         <i class="fa-solid fa-download"></i> Backup JSON
                     </button>
 
                     <input type="file" id="json-restore-input" accept=".json" class="hidden" onchange="restoreLocationsJSON(event)">
-                    <button onclick="document.getElementById('json-restore-input').click()" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-medium rounded-xl border border-gray-700 transition flex items-center justify-center gap-1.5 min-h-[40px]">
+                    <button type="button" onclick="document.getElementById('json-restore-input').click()" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-medium rounded-xl border border-gray-700 transition flex items-center justify-center gap-1.5 min-h-[40px]">
                         <i class="fa-solid fa-upload"></i> Restaurar JSON
                     </button>
 
-                    <button onclick="restoreDefaultLocations()" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-amber-400 text-xs font-medium rounded-xl border border-gray-700 transition flex items-center justify-center gap-1.5 min-h-[40px]" title="Restaurar pontos padrão da Prefeitura">
+                    <button type="button" onclick="restoreDefaultLocations()" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-amber-400 text-xs font-medium rounded-xl border border-gray-700 transition flex items-center justify-center gap-1.5 min-h-[40px]" title="Restaurar pontos padrão da Prefeitura e Postos">
                         <i class="fa-solid fa-rotate-left"></i> Padrão
                     </button>
                 </div>
             </div>
 
-            <!-- Área de Arrastar e Soltar Arquivos KMZ/KML -->
-            <div id="kmz-drop-zone" onclick="document.getElementById('kmz-import-input').click()" class="border-2 border-dashed border-gray-700 hover:border-brand-500 bg-gray-900/60 hover:bg-brand-500/5 rounded-2xl p-5 text-center cursor-pointer transition">
-                <p class="text-sm font-semibold text-gray-200 flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-cloud-arrow-up text-brand-400 text-lg"></i>
-                    Arraste seus arquivos .KMZ ou .KML aqui (ou clique para selecionar)
-                </p>
-                <span class="text-xs text-gray-400 block mt-1">
-                    As coordenadas exatas (Latitude/Longitude) e pastas dos arquivos KMZ ficam salvas no Supabase e no cache local para cálculo instantâneo de rotas.
-                </span>
+            <!-- Área de Arrastar e Soltar Arquivos KMZ/KML + Ação Rápida de Novo Ponto -->
+            <div id="kmz-drop-zone" onclick="document.getElementById('kmz-import-input').click()" class="border-2 border-dashed border-gray-700 hover:border-brand-500 bg-gray-900/60 hover:bg-brand-500/5 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 cursor-pointer transition">
+                <div class="text-center sm:text-left">
+                    <p class="text-sm font-semibold text-gray-200 flex items-center justify-center sm:justify-start gap-2">
+                        <i class="fa-solid fa-cloud-arrow-up text-brand-400 text-lg"></i>
+                        Arraste seus arquivos .KMZ ou .KML aqui (ou clique para selecionar)
+                    </p>
+                    <span class="text-xs text-gray-400 block mt-1">
+                        As coordenadas exatas (Latitude/Longitude) e pastas dos arquivos KMZ ficam salvas no Supabase e no cache local para cálculo instantâneo de rotas.
+                    </span>
+                </div>
+                <button type="button" onclick="event.stopPropagation(); openLocationModal();" class="px-4 py-2.5 bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 shrink-0 shadow-md shadow-brand-900/30 min-h-[42px]">
+                    <i class="fa-solid fa-map-pin"></i> Novo Ponto
+                </button>
             </div>
 
             <!-- Filtro de Busca nos Pontos e por Pasta/Secretaria -->
             <div class="bg-gray-900 p-3 sm:p-4 border border-gray-800 rounded-2xl grid grid-cols-1 md:grid-cols-12 gap-3">
                 <div class="md:col-span-8 relative">
-                    <input type="text" id="search-locations" onkeyup="filterLocationsTable()" placeholder="Buscar por Nome, Secretaria/Pasta, Endereço, Descrição ou CEP..." class="w-full bg-gray-950 border border-gray-800 rounded-xl py-2.5 pl-9 pr-3 text-xs sm:text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                    <input type="text" id="search-locations" onkeyup="filterLocationsTable()" placeholder="Buscar por Nome, Secretaria/Pasta, Posto, Endereço, Descrição ou CEP..." class="w-full bg-gray-950 border border-gray-800 rounded-xl py-2.5 pl-9 pr-3 text-xs sm:text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-brand-500 min-h-[44px]">
                     <i class="fa-solid fa-magnifying-glass absolute left-3 top-3.5 text-gray-500 text-xs sm:text-sm"></i>
                 </div>
                 <div class="md:col-span-4">
@@ -452,10 +476,10 @@
                 <h3 id="address-picker-title" class="font-bold text-sm sm:text-base text-white flex items-center gap-2">
                     <i class="fa-solid fa-location-crosshairs text-brand-500"></i> Confirme o Local Encontrado
                 </h3>
-                <button onclick="closeAddressPickerModal()" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+                <button type="button" onclick="closeAddressPickerModal()" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
             <p id="address-picker-subtitle" class="text-xs text-gray-400">Clique no local correto para confirmar a coordenada:</p>
-            
+
             <div id="address-candidates-list" class="space-y-2 overflow-y-auto custom-scrollbar pr-1 flex-1 max-h-[50vh]"></div>
 
             <div class="flex justify-end pt-2 border-t border-gray-800">
@@ -464,28 +488,70 @@
         </div>
     </div>
 
-    <!-- MODAL DE INÍCIO DE PERCURSO (KM INICIAL + DESTINO + LEITURA POR FOTO AI / OCR) -->
+    <!-- MODAL DE INÍCIO DE PERCURSO (VIAGEM OU ABASTECIMENTO + POSTOS + KM INICIAL + OCR) -->
     <div id="modal-start-km" style="z-index: 999999 !important; position: fixed; inset: 0;" class="bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 hidden">
         <div style="z-index: 1000000 !important;" class="bg-gray-900 border border-gray-800 rounded-2xl max-w-md w-full p-4 sm:p-6 space-y-4 shadow-2xl relative max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-gray-800 pb-3">
                 <h3 class="font-bold text-sm sm:text-base text-white flex items-center gap-2">
-                    <i class="fa-solid fa-gauge-high text-emerald-400"></i> Informar KM Inicial do Veículo
+                    <i class="fa-solid fa-gauge-high text-emerald-400"></i> Iniciar Percurso / Abastecimento
                 </h3>
-                <button onclick="closeStartKmModal()" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+                <button type="button" onclick="closeStartKmModal()" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
-            
-            <p class="text-xs text-gray-400">Confirme o destino (se desejar calcular a rota ao iniciar), informe o KM do painel ou tire uma foto:</p>
 
-            <form onsubmit="confirmStartTrackingWithKm(event)" class="space-y-4">
+            <form onsubmit="confirmStartTrackingWithKm(event)" class="space-y-3.5">
+                <!-- SELETOR DO TIPO DE OPERAÇÃO (VIAGEM vs ABASTECIMENTO) -->
                 <div>
+                    <label class="block text-xs font-semibold text-gray-300 mb-1.5">Tipo de Deslocamento</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="start-mode-viagem" onclick="setStartTripMode('Viagem')" class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-brand-600 text-white border border-brand-500 transition flex items-center justify-center gap-1.5 min-h-[42px]">
+                            <i class="fa-solid fa-route"></i> Viagem / Trajeto
+                        </button>
+                        <button type="button" id="start-mode-abastecimento" onclick="setStartTripMode('Abastecimento')" class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-gray-950 text-amber-300 hover:bg-amber-500/10 border border-gray-800 transition flex items-center justify-center gap-1.5 min-h-[42px]">
+                            <i class="fa-solid fa-gas-pump text-amber-400"></i> Abastecimento
+                        </button>
+                    </div>
+                </div>
+
+                <!-- BLOCO DE DESTINO PADRÃO (QUANDO MODO = VIAGEM) -->
+                <div id="start-normal-dest-box">
                     <label class="block text-xs font-semibold text-brand-300 mb-1">Destino da Rota (Opcional)</label>
                     <input type="text" id="start-destination-input" placeholder="Ex: ESF Fernão Dias, Ponto KMZ ou endereço..." class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs sm:text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-brand-500 min-h-[42px]">
-                    <span id="start-origin-reminder" class="text-[11px] text-emerald-400 block mt-1 truncate">Partida: DTI (Alameda Tibiriçá, 535, Centro - CEP: 07600-084)</span>
                 </div>
+
+                <!-- BLOCO DE SELEÇÃO DE POSTO DE COMBUSTÍVEL (QUANDO MODO = ABASTECIMENTO) -->
+                <div id="start-fuel-station-box" class="hidden bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 space-y-2">
+                    <label class="block text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-gas-pump text-amber-400"></i> Escolha o Posto de Combustível em Mairiporã:
+                    </label>
+                    <select id="start-fuel-station-select" onchange="onStartFuelStationChange()" class="w-full bg-gray-950 border border-amber-500/40 rounded-xl p-2.5 text-xs sm:text-sm text-gray-100 focus:outline-none focus:border-amber-400 min-h-[44px]">
+                        <option value="">-- Selecione o Posto de Combustível --</option>
+                    </select>
+                    <div id="start-fuel-custom-box" class="hidden pt-1">
+                        <input type="text" id="start-fuel-custom-input" placeholder="Digite o nome ou endereço do posto..." class="w-full bg-gray-950 border border-gray-700 rounded-xl p-2.5 text-xs text-gray-100 placeholder-gray-500 focus:outline-none focus:border-amber-400 min-h-[40px]">
+                    </div>
+                    <p id="start-fuel-station-info" class="text-[11px] text-amber-200/80 leading-snug">
+                        Ao finalizar a chegada no posto, o sistema abrirá automaticamente a tela para lançar o KM e os litros abastecidos.
+                    </p>
+                </div>
+
+                <span id="start-origin-reminder" class="text-[11px] text-emerald-400 block truncate">Partida: DTI (Alameda Tibiriçá, 535, Centro - CEP: 07600-084)</span>
 
                 <div>
                     <label class="block text-xs font-semibold text-gray-300 mb-1">Nome do Motorista</label>
                     <input type="text" id="start-driver-name" required placeholder="Digite o nome do motorista" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-3 text-sm text-gray-100 focus:outline-none focus:border-emerald-500 min-h-[44px]">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 mb-1">Veículo</label>
+                    <select id="start-vehicle-select" onchange="onStartVehicleChange()" required class="w-full bg-gray-950 border border-gray-800 rounded-xl p-3 text-xs sm:text-sm text-gray-100 focus:outline-none focus:border-emerald-500 min-h-[44px]">
+                        <option value="Argor - Placa: QSW0I95">Argor - Placa: QSW0I95</option>
+                        <option value="Saveiro - Placa: TIQ9E64">Saveiro - Placa: TIQ9E64</option>
+                        <option value="__NEW__">+ Adicionar outro veículo / placa...</option>
+                    </select>
+                    <div id="start-custom-vehicle-box" class="hidden mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input type="text" id="start-custom-vehicle-model" placeholder="Modelo do carro (Ex: Gol)" class="w-full bg-gray-950 border border-gray-700 rounded-xl p-2.5 text-xs text-gray-100 placeholder-gray-500 focus:outline-none focus:border-emerald-500 min-h-[42px]">
+                        <input type="text" id="start-custom-vehicle-plate" placeholder="Placa (Ex: ABC1D23)" class="w-full bg-gray-950 border border-gray-700 rounded-xl p-2.5 text-xs text-gray-100 placeholder-gray-500 uppercase focus:outline-none focus:border-emerald-500 min-h-[42px]">
+                    </div>
                 </div>
 
                 <div>
@@ -502,7 +568,7 @@
 
                 <div class="flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-3 border-t border-gray-800">
                     <button type="button" onclick="closeStartKmModal()" class="w-full sm:w-auto px-4 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-medium rounded-xl transition min-h-[44px]">Cancelar</button>
-                    <button type="submit" class="w-full sm:w-auto px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl transition shadow-lg shadow-emerald-900/40 flex items-center justify-center gap-2 min-h-[44px]">
+                    <button type="submit" id="btn-confirm-start-submit" class="w-full sm:w-auto px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl transition shadow-lg shadow-emerald-900/40 flex items-center justify-center gap-2 min-h-[44px]">
                         <i class="fa-solid fa-play"></i> Confirmar & Iniciar
                     </button>
                 </div>
@@ -514,10 +580,15 @@
     <div id="modal-stop-km" style="z-index: 999999 !important; position: fixed; inset: 0;" class="bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 hidden">
         <div style="z-index: 1000000 !important;" class="bg-gray-900 border border-gray-800 rounded-2xl max-w-md w-full p-4 sm:p-6 space-y-4 shadow-2xl relative max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-gray-800 pb-3">
-                <h3 class="font-bold text-sm sm:text-base text-white flex items-center gap-2">
+                <h3 id="stop-modal-title" class="font-bold text-sm sm:text-base text-white flex items-center gap-2">
                     <i class="fa-solid fa-flag-checkered text-rose-500"></i> Informar KM Final do Veículo
                 </h3>
-                <button onclick="closeStopKmModal()" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+                <button type="button" onclick="closeStopKmModal()" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <div id="stop-fuel-alert-banner" class="hidden bg-amber-500/15 border border-amber-500/35 rounded-xl p-2.5 text-xs text-amber-200 flex items-center gap-2">
+                <i class="fa-solid fa-gas-pump text-amber-400 text-sm shrink-0"></i>
+                <span>Chegada ao posto confirmada! Informe o KM Final para preencher os <strong>Litros Abastecidos</strong> na próxima tela.</span>
             </div>
 
             <div class="bg-gray-950 p-3 sm:p-3.5 rounded-xl border border-gray-800 space-y-2 text-xs">
@@ -550,7 +621,7 @@
 
                 <div class="flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-3 border-t border-gray-800">
                     <button type="button" onclick="closeStopKmModal()" class="w-full sm:w-auto px-4 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-medium rounded-xl transition min-h-[44px]">Cancelar</button>
-                    <button type="submit" class="w-full sm:w-auto px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl transition shadow-lg shadow-rose-900/40 flex items-center justify-center gap-2 min-h-[44px]">
+                    <button type="submit" id="btn-confirm-stop-submit" class="w-full sm:w-auto px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl transition shadow-lg shadow-rose-900/40 flex items-center justify-center gap-2 min-h-[44px]">
                         <i class="fa-solid fa-check"></i> Finalizar & Salvar Trajeto
                     </button>
                 </div>
@@ -570,7 +641,7 @@
                     <p class="text-[11px] sm:text-xs text-gray-400">Navegador ou arquivo local</p>
                 </div>
             </div>
-            
+
             <div id="gps-error-message" class="text-xs text-gray-300 space-y-2 leading-relaxed"></div>
 
             <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-3 border-t border-gray-800">
@@ -587,12 +658,12 @@
         <div class="bg-gray-900 border border-gray-800 rounded-2xl max-w-lg w-full p-4 sm:p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-gray-800 pb-3">
                 <h3 id="modal-log-title" class="font-bold text-sm sm:text-base text-white">Novo Lançamento</h3>
-                <button onclick="closeLogModal()" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+                <button type="button" onclick="closeLogModal()" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
 
             <form id="form-log" onsubmit="saveLog(event)" class="space-y-3.5">
                 <input type="hidden" id="log-id">
-                
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-medium text-gray-400 mb-1">Data e Hora</label>
@@ -601,6 +672,19 @@
                     <div>
                         <label class="block text-xs font-medium text-gray-400 mb-1">Motorista</label>
                         <input type="text" id="log-driver" required placeholder="Nome do Motorista" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-gray-400 mb-1">Veículo</label>
+                    <select id="log-vehicle-select" onchange="onLogVehicleChange()" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                        <option value="Argor - Placa: QSW0I95">Argor - Placa: QSW0I95</option>
+                        <option value="Saveiro - Placa: TIQ9E64">Saveiro - Placa: TIQ9E64</option>
+                        <option value="__NEW__">+ Adicionar outro veículo / placa...</option>
+                    </select>
+                    <div id="log-custom-vehicle-box" class="hidden mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input type="text" id="log-custom-vehicle-model" placeholder="Modelo do carro (Ex: Gol)" class="w-full bg-gray-950 border border-gray-700 rounded-xl p-2.5 text-xs text-gray-200 placeholder-gray-500 focus:outline-none focus:border-brand-500 min-h-[40px]">
+                        <input type="text" id="log-custom-vehicle-plate" placeholder="Placa (Ex: ABC1D23)" class="w-full bg-gray-950 border border-gray-700 rounded-xl p-2.5 text-xs text-gray-200 placeholder-gray-500 uppercase focus:outline-none focus:border-brand-500 min-h-[40px]">
                     </div>
                 </div>
 
@@ -613,8 +697,8 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-gray-400 mb-1">Local / Destino</label>
-                        <input type="text" id="trip-destination" placeholder="Endereço ou Prédio" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                        <label class="block text-xs font-medium text-gray-400 mb-1">Local / Destino / Posto</label>
+                        <input type="text" id="trip-destination" placeholder="Endereço, Prédio ou Posto" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-brand-500 min-h-[44px]">
                     </div>
                 </div>
 
@@ -634,14 +718,20 @@
                 </div>
 
                 <!-- Campos específicos de abastecimento -->
-                <div id="fuel-fields" class="grid grid-cols-2 gap-3 hidden border-t border-gray-800 pt-3">
-                    <div>
-                        <label class="block text-xs font-medium text-gray-400 mb-1">Litros Abastecidos</label>
-                        <input type="number" step="0.01" id="log-liters" placeholder="Ex: 40.5" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                <div id="fuel-fields" class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 space-y-2.5 hidden">
+                    <div class="flex items-center justify-between text-xs text-amber-300 font-semibold">
+                        <span><i class="fa-solid fa-gas-pump text-amber-400 mr-1"></i> Dados do Abastecimento</span>
+                        <span id="log-fuel-avg-preview" class="font-mono text-emerald-400 text-[11px]">Média: -- km/L</span>
                     </div>
-                    <div>
-                        <label class="block text-xs font-medium text-gray-400 mb-1">Valor Total (R$)</label>
-                        <input type="number" step="0.01" id="log-price" placeholder="Ex: 220.00" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-amber-200 mb-1">Litros Abastecidos *</label>
+                            <input type="number" step="0.01" id="log-liters" oninput="updateFuelAvgPreview()" placeholder="Ex: 40.50" class="w-full bg-gray-950 border border-amber-500/40 rounded-xl p-2.5 text-xs sm:text-sm font-bold text-amber-300 focus:outline-none focus:border-amber-400 min-h-[44px]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-300 mb-1">Valor Total (R$)</label>
+                            <input type="number" step="0.01" id="log-price" placeholder="Ex: 220.00" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs sm:text-sm text-gray-200 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                        </div>
                     </div>
                 </div>
 
@@ -663,20 +753,20 @@
         <div class="bg-gray-900 border border-gray-800 rounded-2xl max-w-lg w-full p-4 sm:p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-gray-800 pb-3">
                 <h3 id="modal-loc-title" class="font-bold text-sm sm:text-base text-white">Cadastrar / Editar Localidade</h3>
-                <button onclick="closeLocationModal()" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+                <button type="button" onclick="closeLocationModal()" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
 
             <form id="form-location" onsubmit="saveLocation(event)" class="space-y-3.5">
                 <input type="hidden" id="loc-id">
-                
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-medium text-gray-400 mb-1">Secretaria / Pasta KMZ *</label>
-                        <input type="text" id="loc-secretaria" required placeholder="Ex: SAÚDE, ESCOLAS, KMZ..." class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                        <input type="text" id="loc-secretaria" required placeholder="Ex: SAÚDE, POSTOS DE COMBUSTÍVEL, KMZ..." class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-brand-500 min-h-[44px]">
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-gray-400 mb-1">Nome do Local / Ponto *</label>
-                        <input type="text" id="loc-name" required placeholder="Ex: UBS Centro" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                        <input type="text" id="loc-name" required placeholder="Ex: UBS Centro ou Auto Posto..." class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-brand-500 min-h-[44px]">
                     </div>
                 </div>
 
@@ -731,14 +821,132 @@
         </div>
     </div>
 
+    <!-- MODAL DE FILTRO PARA IMPRESSÃO EM PDF DO HISTÓRICO -->
+    <div id="modal-print-report" style="z-index: 999999 !important; position: fixed; inset: 0;" class="bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 hidden">
+        <div style="z-index: 1000000 !important;" class="bg-gray-900 border border-gray-800 rounded-2xl max-w-lg w-full p-4 sm:p-6 space-y-4 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+                <h3 class="font-bold text-sm sm:text-base text-white flex items-center gap-2">
+                    <i class="fa-solid fa-print text-rose-400"></i> Imprimir Relatório em PDF
+                </h3>
+                <button type="button" onclick="closePrintReportModal()" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <p class="text-xs text-gray-400">Selecione os filtros desejados para gerar o relatório de Viagens & Abastecimento para impressão ou salvamento em PDF:</p>
+
+            <form onsubmit="generatePrintablePdfReport(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 mb-1.5">Tipo de Período</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" id="print-period-all" onclick="setPrintPeriodMode('all')" class="py-2 px-2.5 rounded-xl text-xs font-semibold bg-brand-600 text-white border border-brand-500 transition min-h-[40px]">
+                            Todos
+                        </button>
+                        <button type="button" id="print-period-days" onclick="setPrintPeriodMode('days')" class="py-2 px-2.5 rounded-xl text-xs font-medium bg-gray-950 text-gray-300 hover:bg-gray-800 border border-gray-800 transition min-h-[40px]">
+                            Por Dias
+                        </button>
+                        <button type="button" id="print-period-months" onclick="setPrintPeriodMode('months')" class="py-2 px-2.5 rounded-xl text-xs font-medium bg-gray-950 text-gray-300 hover:bg-gray-800 border border-gray-800 transition min-h-[40px]">
+                            Por Meses
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filtro De Dia Até Dia -->
+                <div id="print-days-box" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 bg-gray-950/70 p-3 rounded-xl border border-gray-800">
+                    <div>
+                        <label class="block text-[11px] font-medium text-gray-400 mb-1">De (Dia Inicial)</label>
+                        <input type="date" id="print-date-start" onchange="updatePrintFilterPreview()" class="w-full bg-gray-900 border border-gray-700 rounded-xl p-2.5 text-xs text-gray-100 focus:outline-none focus:border-brand-500 min-h-[42px]">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-medium text-gray-400 mb-1">Até (Dia Final)</label>
+                        <input type="date" id="print-date-end" onchange="updatePrintFilterPreview()" class="w-full bg-gray-900 border border-gray-700 rounded-xl p-2.5 text-xs text-gray-100 focus:outline-none focus:border-brand-500 min-h-[42px]">
+                    </div>
+                </div>
+
+                <!-- Filtro De Mês Até Mês -->
+                <div id="print-months-box" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 bg-gray-950/70 p-3 rounded-xl border border-gray-800">
+                    <div>
+                        <label class="block text-[11px] font-medium text-gray-400 mb-1">De (Mês Inicial)</label>
+                        <input type="month" id="print-month-start" onchange="updatePrintFilterPreview()" class="w-full bg-gray-900 border border-gray-700 rounded-xl p-2.5 text-xs text-gray-100 focus:outline-none focus:border-brand-500 min-h-[42px]">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-medium text-gray-400 mb-1">Até (Mês Final)</label>
+                        <input type="month" id="print-month-end" onchange="updatePrintFilterPreview()" class="w-full bg-gray-900 border border-gray-700 rounded-xl p-2.5 text-xs text-gray-100 focus:outline-none focus:border-brand-500 min-h-[42px]">
+                    </div>
+                </div>
+
+                <!-- Filtro por Tipo de Registro (Viagem / Abastecimento) -->
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 mb-1.5">Tipo de Registro / Abastecimento</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" id="print-type-all" onclick="setPrintTypeFilter('')" class="py-2 px-2.5 rounded-xl text-xs font-semibold bg-amber-600 text-white border border-amber-500 transition min-h-[40px] flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-layer-group text-[11px]"></i> Todos
+                        </button>
+                        <button type="button" id="print-type-abastecimento" onclick="setPrintTypeFilter('Abastecimento')" class="py-2 px-2.5 rounded-xl text-xs font-medium bg-gray-950 text-gray-300 hover:bg-gray-800 border border-gray-800 transition min-h-[40px] flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-gas-pump text-[11px] text-amber-400"></i> Abastecimento
+                        </button>
+                        <button type="button" id="print-type-viagem" onclick="setPrintTypeFilter('Viagem')" class="py-2 px-2.5 rounded-xl text-xs font-medium bg-gray-950 text-gray-300 hover:bg-gray-800 border border-gray-800 transition min-h-[40px] flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-route text-[11px] text-brand-400"></i> Viagens
+                        </button>
+                    </div>
+                    <select id="print-filter-type" class="sr-only" aria-hidden="true">
+                        <option value="">Todos</option>
+                        <option value="Abastecimento">Abastecimento</option>
+                        <option value="Viagem">Viagem</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 mb-1">Filtrar por Motorista</label>
+                        <select id="print-filter-driver" onchange="updatePrintFilterPreview()" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-100 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                            <option value="">Todos os Motoristas</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 mb-1">Filtrar por Veículo</label>
+                        <select id="print-filter-vehicle" onchange="updatePrintFilterPreview()" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-100 focus:outline-none focus:border-brand-500 min-h-[44px]">
+                            <option value="">Todos os Veículos</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="bg-gray-950/80 border border-gray-800 rounded-xl p-3 flex items-center justify-between text-xs">
+                    <span class="text-gray-400">Registros correspondentes ao filtro:</span>
+                    <strong id="print-preview-count" class="text-emerald-400 font-mono text-sm">0 registros</strong>
+                </div>
+
+                <div class="flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-3 border-t border-gray-800">
+                    <button type="button" onclick="closePrintReportModal()" class="w-full sm:w-auto px-4 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-medium rounded-xl transition min-h-[44px]">Cancelar</button>
+                    <button type="submit" class="w-full sm:w-auto px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl transition shadow-lg shadow-rose-900/40 flex items-center justify-center gap-2 min-h-[44px]">
+                        <i class="fa-solid fa-file-pdf"></i> Gerar & Imprimir PDF
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- SCRIPT DE LÓGICA UNIFICADA -->
     <script>
         // --- CONFIGURAÇÃO ISOLADA DO SUPABASE ---
         const SUPABASE_URL = "https://nuxvekjymquyyhxrkkez.supabase.co";
         const SUPABASE_ANON_KEY = "sb_publishable_JM8KrC9xBulak96363DPSg_aihmnqP2";
-        const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const sbClient = (window.supabase && typeof window.supabase.createClient === 'function')
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+            : null;
 
-        // --- BASE DE DADOS OFICIAL DE PONTOS DA PREFEITURA DE MAIRIPORÃ ---
+        // --- POSTOS DE COMBUSTÍVEL DA CIDADE DE MAIRIPORÃ ---
+        const MAIRIPORA_GAS_STATIONS = [
+            { secretaria: "POSTOS DE COMBUSTÍVEL", name: "AUTO POSTO MAIRIPORÃ (IPIRANGA)", address: "AV. TABELIAO PASSARELLA", number: "485", neighborhood: "CENTRO", cepFormatted: "07600-000", phone: "1144192311", lat: -23.3189, lng: -46.5878, description: "Posto de Combustível - Bandeira Ipiranga - Centro, Mairiporã" },
+            { secretaria: "POSTOS DE COMBUSTÍVEL", name: "AUTO POSTO ESTÂNCIA (SHELL)", address: "AV. CONSELHEIRO DE OLIVEIRA", number: "320", neighborhood: "CENTRO", cepFormatted: "07600-000", phone: "1144191455", lat: -23.3172, lng: -46.5861, description: "Posto de Combustível - Bandeira Shell - Centro, Mairiporã" },
+            { secretaria: "POSTOS DE COMBUSTÍVEL", name: "AUTO POSTO CANTAREIRA (BR / PETROBRAS)", address: "AV. LEONOR DE OLIVEIRA", number: "215", neighborhood: "CENTRO", cepFormatted: "07600-000", phone: "1144193090", lat: -23.3211, lng: -46.5905, description: "Posto de Combustível - Bandeira BR Petrobras - Centro, Mairiporã" },
+            { secretaria: "POSTOS DE COMBUSTÍVEL", name: "AUTO POSTO SÃO JOSÉ (ALE)", address: "AV. JOSE ROBERTO DE OLIVEIRA", number: "1120", neighborhood: "OLHO DAGUA", cepFormatted: "07601-000", phone: "1146042210", lat: -23.3256, lng: -46.5834, description: "Posto de Combustível - Bandeira Ale - Olho D'Água / Rod. Arão Sahm" },
+            { secretaria: "POSTOS DE COMBUSTÍVEL", name: "AUTO POSTO FERNÃO DIAS (BR)", address: "ESTRADA MUNICIPAL DO BARREIRO", number: "980", neighborhood: "JD FERNAO DIAS", cepFormatted: "07611-425", phone: "1144195520", lat: -23.3095, lng: -46.5948, description: "Posto de Combustível - Jardim Fernão Dias / Barreiro, Mairiporã" },
+            { secretaria: "POSTOS DE COMBUSTÍVEL", name: "AUTO POSTO TERRA PRETA (IPIRANGA)", address: "AV. DENISE CRISTINA DA ROCHA", number: "410", neighborhood: "TERRA PRETA", cepFormatted: "07661-500", phone: "1144861280", lat: -23.2538, lng: -46.5789, description: "Posto de Combustível - Bandeira Ipiranga - Distrito de Terra Preta, Mairiporã" },
+            { secretaria: "POSTOS DE COMBUSTÍVEL", name: "AUTO POSTO RODOVIA FERNÃO DIAS (SHELL)", address: "ROD. FERNAO DIAS (BR-381) KM 65", number: "SN", neighborhood: "TERRA PRETA", cepFormatted: "07661-000", phone: "1144862140", lat: -23.2612, lng: -46.5754, description: "Posto de Combustível - Bandeira Shell - Rodovia Fernão Dias, Terra Preta" },
+            { secretaria: "POSTOS DE COMBUSTÍVEL", name: "AUTO POSTO CAPOAVINHA", address: "AV. PROFESSOR FRANCISCO DE OLIVEIRA", number: "750", neighborhood: "CAPOAVINHA", cepFormatted: "07600-000", phone: "1144194122", lat: -23.3318, lng: -46.5812, description: "Posto de Combustível - Região Capoavinha / Estrada de Santa Inês, Mairiporã" },
+            { secretaria: "POSTOS DE COMBUSTÍVEL", name: "AUTO POSTO SANTA INÊS", address: "ESTRADA DE SANTA INES", number: "2400", neighborhood: "SANTA INES", cepFormatted: "07600-000", phone: "1144851190", lat: -23.3564, lng: -46.6085, description: "Posto de Combustível - Estrada de Santa Inês / Serra da Cantareira, Mairiporã" }
+        ];
+
+        // --- BASE DE DADOS OFICIAL DE PONTOS DA PREFEITURA DE MAIRIPORÃ + POSTOS ---
         const DEFAULT_LOCATIONS = [
             { secretaria: "DTI", name: "DTI - SEDE DA TECNOLOGIA", address: "ALAMEDA TIBIRIÇA", number: "535", neighborhood: "CENTRO", cepFormatted: "07600-084", phone: "1146049000", lat: -23.3224, lng: -46.5892, description: "Sede do Departamento de Tecnologia da Informação" },
             { secretaria: "SAÚDE", name: "ESF FERNÃO DIAS", address: "ALZIRA FERREIRA CAMPOS", number: "480", neighborhood: "MOINHO", cepFormatted: "07600-421", phone: "1144190823" },
@@ -752,7 +960,8 @@
             { secretaria: "SAÚDE", name: "ESF BARREIRO", address: "CELESTINO A TREVISAN,PE", number: "1500", neighborhood: "JD FERNAO DIAS", cepFormatted: "07611-425", phone: "1144196688" },
             { secretaria: "SAÚDE", name: "ALMOXARIFADO DE MEDICAMENTOS", address: "JOSÉ SALOMÃO CHAMA", number: "850", neighborhood: "BARREIRO", cepFormatted: "07611-220", phone: "1144193628" },
             { secretaria: "EDUCAÇÃO", name: "EM TAKAMISHI", address: "ANJO GABRIEL", number: "541", neighborhood: "CANJICA", cepFormatted: "07659-510", phone: "1144834392" },
-            { secretaria: "EDUCAÇÃO", name: "CEM ANADIR", address: "ANJO GABRIEL", number: "57", neighborhood: "CANJICA", cepFormatted: "07659-510", phone: "1146045161" }
+            { secretaria: "EDUCAÇÃO", name: "CEM ANADIR", address: "ANJO GABRIEL", number: "57", neighborhood: "CANJICA", cepFormatted: "07659-510", phone: "1146045161" },
+            ...MAIRIPORA_GAS_STATIONS
         ];
 
         // --- ORIGEM PADRÃO: DTI MAIRIPORÃ ---
@@ -769,7 +978,7 @@
         let originMode = 'dti';
 
         // --- DESTINO ATIVO PARA ROTA / RASTREAMENTO ---
-        let activeDestination = null; // { name, shortName, lat, lng, distanceKm, durationMin }
+        let activeDestination = null;
 
         // --- ESTADOS DA APLICAÇÃO ---
         let locations = [];
@@ -783,7 +992,7 @@
         let selectedRouteIndex = 0;
         let currentPosition = { lat: DTI_DEFAULT.lat, lng: DTI_DEFAULT.lng };
         let userMarker = null;
-        
+
         // Estado do GPS Rastreamento
         let trackingWatchId = null;
         let trackingStartTime = null;
@@ -796,8 +1005,119 @@
         let tripStartKm = null;
         let tripEndKm = null;
         let tripDriverName = "";
+        let tripVehicle = "";
+        let tripRouteDestination = "";
+        let currentTripType = "Viagem";
 
-        // NOTIFICAÇÃO TOAST
+        // Estado de impressão PDF
+        let printPeriodMode = 'all';
+        let printTypeFilter = '';
+
+        const DEFAULT_VEHICLES = [
+            "Argor - Placa: QSW0I95",
+            "Saveiro - Placa: TIQ9E64"
+        ];
+
+        function escapeHTML(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function isGasStationLocation(loc) {
+            if (!loc) return false;
+            const sec = (loc.secretaria || '').toUpperCase();
+            const nm = (loc.name || '').toUpperCase();
+            return sec.includes('POSTO') || sec.includes('COMBUST') || nm.includes('AUTO POSTO') || nm.includes('POSTO ');
+        }
+
+        function ensureGasStationsInLocations(locList) {
+            let added = 0;
+            MAIRIPORA_GAS_STATIONS.forEach(station => {
+                const exists = locList.some(l =>
+                    (l.name || '').trim().toUpperCase() === station.name.trim().toUpperCase()
+                );
+                if (!exists) {
+                    locList.push({ ...station });
+                    added++;
+                }
+            });
+            return added;
+        }
+
+        function getSavedVehicles() {
+            let custom = [];
+            try {
+                custom = JSON.parse(localStorage.getItem('fleet_custom_vehicles_v1') || '[]');
+            } catch (e) { custom = []; }
+            const fromLogs = logs.map(l => l.vehicle).filter(Boolean);
+            const all = [...DEFAULT_VEHICLES, ...custom, ...fromLogs];
+            return [...new Set(all)];
+        }
+
+        function registerCustomVehicle(vehicleLabel) {
+            if (!vehicleLabel || DEFAULT_VEHICLES.includes(vehicleLabel)) return;
+            let custom = [];
+            try {
+                custom = JSON.parse(localStorage.getItem('fleet_custom_vehicles_v1') || '[]');
+            } catch (e) { custom = []; }
+            if (!custom.includes(vehicleLabel)) {
+                custom.push(vehicleLabel);
+                localStorage.setItem('fleet_custom_vehicles_v1', JSON.stringify(custom));
+            }
+        }
+
+        function populateVehicleSelects(selectedValue = "") {
+            const vehicles = getSavedVehicles();
+            ['start-vehicle-select', 'log-vehicle-select'].forEach(selId => {
+                const sel = document.getElementById(selId);
+                if (!sel) return;
+                sel.innerHTML = '';
+                vehicles.forEach(v => {
+                    const opt = document.createElement('option');
+                    opt.value = v;
+                    opt.textContent = v;
+                    sel.appendChild(opt);
+                });
+                const newOpt = document.createElement('option');
+                newOpt.value = '__NEW__';
+                newOpt.textContent = '+ Adicionar outro veículo / placa...';
+                sel.appendChild(newOpt);
+
+                if (selectedValue && vehicles.includes(selectedValue)) {
+                    sel.value = selectedValue;
+                } else if (vehicles.length > 0) {
+                    sel.value = vehicles[0];
+                }
+            });
+        }
+
+        function onStartVehicleChange() {
+            const sel = document.getElementById('start-vehicle-select');
+            const box = document.getElementById('start-custom-vehicle-box');
+            if (!sel || !box) return;
+            const isNew = sel.value === '__NEW__';
+            box.classList.toggle('hidden', !isNew);
+            if (isNew) {
+                setTimeout(() => document.getElementById('start-custom-vehicle-model')?.focus(), 80);
+            }
+        }
+
+        function onLogVehicleChange() {
+            const sel = document.getElementById('log-vehicle-select');
+            const box = document.getElementById('log-custom-vehicle-box');
+            if (!sel || !box) return;
+            const isNew = sel.value === '__NEW__';
+            box.classList.toggle('hidden', !isNew);
+            if (isNew) {
+                setTimeout(() => document.getElementById('log-custom-vehicle-model')?.focus(), 80);
+            }
+        }
+
         function showToast(msg, isError = false) {
             const toast = document.getElementById('toast-box');
             if (!toast) return;
@@ -812,8 +1132,14 @@
 
         // INICIALIZAÇÃO DA PÁGINA
         window.onload = async function() {
-            await loadLocations();
-            await loadLogs();
+            try {
+                await loadLocations();
+                await loadLogs();
+            } catch (err) {
+                console.error("Erro na inicialização de dados:", err);
+                setCloudStatus('offline', 'Erro');
+            }
+
             updatePointsBadge();
             updateCategoryFilterDropdown();
             populatePrefeituraDropdown();
@@ -823,9 +1149,10 @@
             checkLocalProtocolRestriction();
             setupDragAndDropKmz();
             updateLiveRouteSummaryUI();
-            
+
             window.addEventListener('scroll', () => {
                 const btn = document.getElementById('back-to-top');
+                if (!btn) return;
                 if (window.scrollY > 250) {
                     btn.classList.remove('hidden');
                     btn.classList.add('inline-flex');
@@ -892,13 +1219,12 @@
             `);
         }
 
-        // ALTERNÂNCIA DE ABAS
         function switchTab(tabName) {
             const tabs = ['gps', 'logs', 'locations'];
             tabs.forEach(tab => {
                 const contentEl = document.getElementById(`tab-${tab}`);
                 const navBtn = document.getElementById(`nav-${tab}`);
-                
+
                 if (tab === tabName) {
                     if (contentEl) contentEl.classList.remove('hidden');
                     if (navBtn) {
@@ -912,14 +1238,16 @@
                 }
             });
 
-            if (tabName === 'gps' && map) {
-                setTimeout(() => {
-                    map.invalidateSize();
-                }, 150);
+            if (tabName === 'gps') {
+                if (!map) initMap();
+                if (map) {
+                    setTimeout(() => {
+                        map.invalidateSize();
+                    }, 150);
+                }
             }
         }
 
-        // --- ATALHO PARA EDITAR PONTO DE PARTIDA NO CARD DE RASTREAMENTO ---
         function openQuickOriginEditor() {
             switchTab('gps');
             const card = document.getElementById('origin-control-card');
@@ -962,6 +1290,17 @@
             const etaEl = document.getElementById('live-route-eta');
             const remRow = document.getElementById('live-route-remaining-row');
             const remVal = document.getElementById('live-route-remaining');
+            const modeLbl = document.getElementById('live-route-mode-label');
+
+            if (modeLbl) {
+                if (currentTripType === 'Abastecimento') {
+                    modeLbl.innerHTML = `<i class="fa-solid fa-gas-pump text-amber-400"></i> Posto de Abastecimento:`;
+                    modeLbl.className = "text-amber-300 font-semibold flex items-center gap-1.5";
+                } else {
+                    modeLbl.innerHTML = `<i class="fa-solid fa-flag-checkered text-rose-400"></i> Destino Escolhido:`;
+                    modeLbl.className = "text-brand-300 font-semibold flex items-center gap-1.5";
+                }
+            }
 
             if (!destEl || !etaEl) return;
 
@@ -1162,6 +1501,270 @@
             return results;
         }
 
+        // --- IMPORTAÇÃO EXCEL (.XLSX) ---
+        async function handleExcelImport(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            if (typeof XLSX === 'undefined') {
+                showToast("Biblioteca XLSX indisponível no momento.", true);
+                event.target.value = '';
+                return;
+            }
+
+            try {
+                const buffer = await file.arrayBuffer();
+                const wb = XLSX.read(buffer, { type: 'array' });
+                const firstSheet = wb.Sheets[wb.SheetNames[0]];
+                const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+                let added = 0;
+                rows.forEach(r => {
+                    const name = String(r.name || r.Nome || r.Local || r.Ponto || '').trim();
+                    if (!name) return;
+
+                    const secretaria = String(r.secretaria || r.Secretaria || r.Pasta || r.Categoria || 'GERAL').trim().toUpperCase();
+                    const address = String(r.address || r.Endereco || r.Endereço || r.Logradouro || '').trim();
+                    const number = String(r.number || r.Numero || r.Número || 'SN').trim() || 'SN';
+                    const neighborhood = String(r.neighborhood || r.Bairro || 'Mairiporã').trim() || 'Mairiporã';
+                    const cepRaw = String(r.cep || r.CEP || r.cepFormatted || '').trim();
+                    const phone = String(r.phone || r.Telefone || '').trim();
+                    const rawLat = String(r.lat || r.Latitude || '').trim().replace(',', '.');
+                    const rawLng = String(r.lng || r.lon || r.Longitude || '').trim().replace(',', '.');
+                    const lat = rawLat !== '' && !isNaN(parseFloat(rawLat)) ? parseFloat(rawLat) : undefined;
+                    const lng = rawLng !== '' && !isNaN(parseFloat(rawLng)) ? parseFloat(rawLng) : undefined;
+                    const description = String(r.description || r.Descricao || r.Descrição || r.Observacoes || '').trim();
+
+                    locations.push({
+                        secretaria,
+                        name,
+                        address,
+                        number,
+                        neighborhood,
+                        cepFormatted: formatCep(cepRaw),
+                        phone,
+                        lat,
+                        lng,
+                        description,
+                        source: file.name
+                    });
+                    added++;
+                });
+
+                if (added > 0) {
+                    await saveLocations();
+                    updatePointsBadge();
+                    updateCategoryFilterDropdown();
+                    populatePrefeituraDropdown();
+                    renderLocationsTable();
+                    showToast(`${added} ponto(s) importado(s) de ${file.name}!`);
+                } else {
+                    showToast("Nenhum registro válido encontrado na planilha.", true);
+                }
+            } catch (err) {
+                console.error(err);
+                showToast("Erro ao ler planilha Excel.", true);
+            } finally {
+                event.target.value = '';
+            }
+        }
+
+        // --- EXPORTAÇÃO / BACKUP / RESTAURAÇÃO DE LOCAIS ---
+        function downloadBlobFile(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function exportLocationsCSV() {
+            if (!locations.length) {
+                showToast("Nenhum ponto para exportar.", true);
+                return;
+            }
+            const headers = ["Secretaria", "Nome", "Endereco", "Numero", "Bairro", "CEP", "Telefone", "Latitude", "Longitude", "Descricao", "Origem"];
+            const lines = [headers.join(";")];
+            locations.forEach(l => {
+                const row = [
+                    l.secretaria || '',
+                    l.name || '',
+                    l.address || '',
+                    l.number || '',
+                    l.neighborhood || '',
+                    l.cepFormatted || '',
+                    l.phone || '',
+                    l.lat !== undefined && !isNaN(l.lat) ? l.lat : '',
+                    l.lng !== undefined && !isNaN(l.lng) ? l.lng : '',
+                    l.description || '',
+                    l.source || ''
+                ].map(v => `"${String(v).replace(/"/g, '""')}"`);
+                lines.push(row.join(";"));
+            });
+            downloadBlobFile("\uFEFF" + lines.join("\n"), "pontos_fleetcontrol_mairipora.csv", "text/csv;charset=utf-8;");
+            showToast("CSV de pontos exportado!");
+        }
+
+        function exportLocationsKML() {
+            const withCoords = locations.filter(l => l.lat !== undefined && l.lng !== undefined && !isNaN(l.lat) && !isNaN(l.lng));
+            if (!withCoords.length) {
+                showToast("Nenhum ponto possui coordenadas GPS para exportar em KML.", true);
+                return;
+            }
+            const placemarks = withCoords.map(l => {
+                const desc = escapeHTML(`${l.secretaria || ''} | ${l.address || ''} ${l.number || ''} | ${l.description || ''}`);
+                return `
+    <Placemark>
+      <name>${escapeHTML(l.name)}</name>
+      <description>${desc}</description>
+      <Point>
+        <coordinates>${Number(l.lng)},${Number(l.lat)},0</coordinates>
+      </Point>
+    </Placemark>`;
+            }).join("");
+
+            const kml = `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>FleetControl Mairipora Pontos</name>${placemarks}
+  </Document>
+</kml>`;
+            downloadBlobFile(kml, "pontos_fleetcontrol_mairipora.kml", "application/vnd.google-earth.kml+xml;charset=utf-8;");
+            showToast(`${withCoords.length} ponto(s) exportado(s) em KML!`);
+        }
+
+        function backupLocationsJSON() {
+            const payload = JSON.stringify({
+                exportedAt: new Date().toISOString(),
+                locations,
+                logs
+            }, null, 2);
+            downloadBlobFile(payload, "backup_fleetcontrol_mairipora.json", "application/json;charset=utf-8;");
+            showToast("Backup JSON salvo!");
+        }
+
+        async function restoreLocationsJSON(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            try {
+                const text = await file.text();
+                const parsed = JSON.parse(text);
+                const incomingLocs = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.locations) ? parsed.locations : null);
+                if (!incomingLocs) {
+                    showToast("Arquivo JSON inválido.", true);
+                    return;
+                }
+                locations = incomingLocs;
+                if (Array.isArray(parsed.logs)) {
+                    logs = parsed.logs;
+                    saveLogsToStorage();
+                    renderLogsTable();
+                }
+                await saveLocations();
+                updatePointsBadge();
+                updateCategoryFilterDropdown();
+                populatePrefeituraDropdown();
+                renderLocationsTable();
+                showToast("Backup JSON restaurado com sucesso!");
+            } catch (err) {
+                console.error(err);
+                showToast("Falha ao restaurar JSON.", true);
+            } finally {
+                event.target.value = '';
+            }
+        }
+
+        // --- CONTROLE DO MODAL DE INÍCIO (VIAGEM vs ABASTECIMENTO + POSTOS) ---
+        function populateFuelStationsDropdown() {
+            const sel = document.getElementById('start-fuel-station-select');
+            if (!sel) return;
+            sel.innerHTML = '<option value="">-- Selecione o Posto de Combustível --</option>';
+
+            const stations = locations
+                .map((loc, idx) => ({ loc, idx }))
+                .filter(item => isGasStationLocation(item.loc));
+
+            stations.forEach(({ loc, idx }) => {
+                const opt = document.createElement('option');
+                opt.value = String(idx);
+                const addrInfo = loc.address ? ` (${loc.address}${loc.neighborhood ? ' - ' + loc.neighborhood : ''})` : '';
+                opt.textContent = `⛽ ${loc.name}${addrInfo}`;
+                sel.appendChild(opt);
+            });
+
+            const otherOpt = document.createElement('option');
+            otherOpt.value = '__OTHER_STATION__';
+            otherOpt.textContent = '+ Outro posto ou endereço manual...';
+            sel.appendChild(otherOpt);
+        }
+
+        function setStartTripMode(mode) {
+            currentTripType = mode === 'Abastecimento' ? 'Abastecimento' : 'Viagem';
+
+            const btnViagem = document.getElementById('start-mode-viagem');
+            const btnAbast = document.getElementById('start-mode-abastecimento');
+            const normalBox = document.getElementById('start-normal-dest-box');
+            const fuelBox = document.getElementById('start-fuel-station-box');
+            const submitBtn = document.getElementById('btn-confirm-start-submit');
+
+            if (currentTripType === 'Abastecimento') {
+                if (btnViagem) {
+                    btnViagem.className = "py-2.5 px-3 rounded-xl text-xs font-medium bg-gray-950 text-gray-300 hover:bg-gray-800 border border-gray-800 transition flex items-center justify-center gap-1.5 min-h-[42px]";
+                }
+                if (btnAbast) {
+                    btnAbast.className = "py-2.5 px-3 rounded-xl text-xs font-bold bg-amber-600 text-white border border-amber-500 shadow-lg shadow-amber-900/30 transition flex items-center justify-center gap-1.5 min-h-[42px]";
+                }
+                if (normalBox) normalBox.classList.add('hidden');
+                if (fuelBox) fuelBox.classList.remove('hidden');
+                if (submitBtn) {
+                    submitBtn.className = "w-full sm:w-auto px-5 py-2.5 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded-xl transition shadow-lg shadow-amber-900/40 flex items-center justify-center gap-2 min-h-[44px]";
+                    submitBtn.innerHTML = `<i class="fa-solid fa-gas-pump"></i> Continuar & Iniciar`;
+                }
+                populateFuelStationsDropdown();
+                onStartFuelStationChange();
+            } else {
+                if (btnViagem) {
+                    btnViagem.className = "py-2.5 px-3 rounded-xl text-xs font-semibold bg-brand-600 text-white border border-brand-500 shadow-lg shadow-brand-900/30 transition flex items-center justify-center gap-1.5 min-h-[42px]";
+                }
+                if (btnAbast) {
+                    btnAbast.className = "py-2.5 px-3 rounded-xl text-xs font-medium bg-gray-950 text-amber-300 hover:bg-amber-500/10 border border-gray-800 transition flex items-center justify-center gap-1.5 min-h-[42px]";
+                }
+                if (normalBox) normalBox.classList.remove('hidden');
+                if (fuelBox) fuelBox.classList.add('hidden');
+                if (submitBtn) {
+                    submitBtn.className = "w-full sm:w-auto px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl transition shadow-lg shadow-emerald-900/40 flex items-center justify-center gap-2 min-h-[44px]";
+                    submitBtn.innerHTML = `<i class="fa-solid fa-play"></i> Confirmar & Iniciar`;
+                }
+            }
+        }
+
+        function onStartFuelStationChange() {
+            const sel = document.getElementById('start-fuel-station-select');
+            const customBox = document.getElementById('start-fuel-custom-box');
+            const infoEl = document.getElementById('start-fuel-station-info');
+            if (!sel) return;
+
+            const val = sel.value;
+            if (customBox) {
+                customBox.classList.toggle('hidden', val !== '__OTHER_STATION__');
+            }
+
+            if (val === '__OTHER_STATION__') {
+                if (infoEl) infoEl.textContent = "Informe o nome ou endereço do posto abaixo para traçar a rota.";
+                setTimeout(() => document.getElementById('start-fuel-custom-input')?.focus(), 80);
+            } else if (val !== '') {
+                const loc = locations[parseInt(val)];
+                if (loc && infoEl) {
+                    infoEl.textContent = `📍 ${loc.address || ''}${loc.number && loc.number !== 'SN' ? ', ' + loc.number : ''} - ${loc.neighborhood || 'Mairiporã'} (${loc.cepFormatted || '07600-000'})`;
+                }
+            } else if (infoEl) {
+                infoEl.textContent = "Ao finalizar a chegada no posto, o sistema abrirá automaticamente a tela para lançar o KM e os litros abastecidos.";
+            }
+        }
+
         // --- RASTREAMENTO GPS TEMPO REAL E LEITURA DE PAINEL POR FOTO ---
         function startTracking() {
             const currentDestField = document.getElementById('calc-address')?.value.trim() || activeDestination?.name || '';
@@ -1172,6 +1775,27 @@
             if (modalOriginReminder) {
                 modalOriginReminder.textContent = `Partida: ${activeOrigin.shortName || activeOrigin.name}`;
             }
+
+            const selectIdx = document.getElementById('calc-select')?.value;
+            const preSelectedLoc = (selectIdx !== undefined && selectIdx !== '') ? locations[parseInt(selectIdx)] : null;
+            if (preSelectedLoc && isGasStationLocation(preSelectedLoc)) {
+                setStartTripMode('Abastecimento');
+                const stationSel = document.getElementById('start-fuel-station-select');
+                if (stationSel) {
+                    stationSel.value = String(selectIdx);
+                    onStartFuelStationChange();
+                }
+            } else {
+                setStartTripMode('Viagem');
+            }
+
+            populateVehicleSelects(tripVehicle || DEFAULT_VEHICLES[0]);
+            const customBox = document.getElementById('start-custom-vehicle-box');
+            if (customBox) customBox.classList.add('hidden');
+            const mModel = document.getElementById('start-custom-vehicle-model');
+            const mPlate = document.getElementById('start-custom-vehicle-plate');
+            if (mModel) mModel.value = '';
+            if (mPlate) mPlate.value = '';
 
             document.getElementById('modal-start-km').classList.remove('hidden');
         }
@@ -1193,14 +1817,55 @@
             e.preventDefault();
             const kmInput = parseFloat(document.getElementById('start-km-value').value);
             const driver = document.getElementById('start-driver-name').value.trim();
-            const chosenDest = (document.getElementById('start-destination-input')?.value || '').trim();
 
             if (isNaN(kmInput) || kmInput < 0) {
                 showGpsError("<p>Por favor, informe uma quilometragem inicial válida antes de iniciar.</p>");
                 return;
             }
 
-            if (chosenDest) {
+            let chosenDest = '';
+            let selectedStationLoc = null;
+
+            if (currentTripType === 'Abastecimento') {
+                const stationVal = document.getElementById('start-fuel-station-select')?.value || '';
+                if (!stationVal) {
+                    showGpsError("<p>Por favor, selecione o <strong>Posto de Combustível</strong> antes de continuar.</p>");
+                    return;
+                }
+                if (stationVal === '__OTHER_STATION__') {
+                    chosenDest = (document.getElementById('start-fuel-custom-input')?.value || '').trim();
+                    if (!chosenDest) {
+                        showGpsError("<p>Por favor, digite o nome ou endereço do posto de combustível.</p>");
+                        return;
+                    }
+                    const calcSel = document.getElementById('calc-select');
+                    if (calcSel) calcSel.value = '';
+                } else {
+                    const idx = parseInt(stationVal);
+                    selectedStationLoc = locations[idx];
+                    if (selectedStationLoc) {
+                        chosenDest = `${selectedStationLoc.name} (${selectedStationLoc.lat}, ${selectedStationLoc.lng})`;
+                        const calcSel = document.getElementById('calc-select');
+                        if (calcSel) calcSel.value = String(idx);
+                    }
+                }
+            } else {
+                chosenDest = (document.getElementById('start-destination-input')?.value || '').trim();
+            }
+
+            if (selectedStationLoc) {
+                const calcAddrEl = document.getElementById('calc-address');
+                if (calcAddrEl) calcAddrEl.value = chosenDest;
+                activeDestination = {
+                    name: `${selectedStationLoc.name} (${selectedStationLoc.secretaria})`,
+                    shortName: selectedStationLoc.name,
+                    lat: selectedStationLoc.lat !== undefined ? parseFloat(selectedStationLoc.lat) : undefined,
+                    lng: selectedStationLoc.lng !== undefined ? parseFloat(selectedStationLoc.lng) : undefined,
+                    distanceKm: null,
+                    durationMin: null
+                };
+                updateLiveRouteSummaryUI(currentPosition?.lat, currentPosition?.lng);
+            } else if (chosenDest) {
                 const calcAddrEl = document.getElementById('calc-address');
                 if (calcAddrEl && calcAddrEl.value.trim() !== chosenDest) {
                     calcAddrEl.value = chosenDest;
@@ -1214,14 +1879,40 @@
                         durationMin: null
                     };
                 }
-                updateLiveRouteSummaryUI();
+                updateLiveRouteSummaryUI(currentPosition?.lat, currentPosition?.lng);
             } else {
                 activeDestination = null;
                 updateLiveRouteSummaryUI();
             }
 
+            const vehSelect = document.getElementById('start-vehicle-select')?.value || '';
+            let resolvedVehicle = vehSelect;
+            if (vehSelect === '__NEW__') {
+                const newModel = (document.getElementById('start-custom-vehicle-model')?.value || '').trim();
+                const newPlate = (document.getElementById('start-custom-vehicle-plate')?.value || '').trim().toUpperCase();
+                if (!newModel && !newPlate) {
+                    showGpsError("<p>Por favor, informe o modelo e/ou a placa do novo veículo.</p>");
+                    return;
+                }
+                resolvedVehicle = newModel && newPlate
+                    ? `${newModel} - Placa: ${newPlate}`
+                    : (newModel || `Placa: ${newPlate}`);
+                registerCustomVehicle(resolvedVehicle);
+            }
+
+            const originShortLabel = activeOrigin.shortName || activeOrigin.name.split(',')[0];
+            const destShortLabel = selectedStationLoc
+                ? selectedStationLoc.name
+                : (chosenDest ? chosenDest.split(',')[0] : '');
+            tripRouteDestination = destShortLabel ? `${originShortLabel} ➔ ${destShortLabel}` : '';
+            if (tripRouteDestination) {
+                const tripDestInput = document.getElementById('trip-destination');
+                if (tripDestInput) tripDestInput.value = tripRouteDestination;
+            }
+
             tripStartKm = kmInput;
             tripDriverName = driver;
+            tripVehicle = resolvedVehicle;
             isManualKmMode = false;
 
             closeStartKmModal();
@@ -1236,14 +1927,20 @@
             totalTrackedDistanceKm = 0;
             trackingStartTime = new Date();
 
-            if (trackedPolyline) map.removeLayer(trackedPolyline);
-            trackedPolyline = L.polyline([], { color: '#10b981', weight: 5, opacity: 0.9 }).addTo(map);
+            if (!map) initMap();
+            if (map) {
+                if (trackedPolyline) map.removeLayer(trackedPolyline);
+                trackedPolyline = L.polyline([], { color: currentTripType === 'Abastecimento' ? '#f59e0b' : '#10b981', weight: 5, opacity: 0.9 }).addTo(map);
+            }
 
             if (trackingTimerInterval) clearInterval(trackingTimerInterval);
             trackingTimerInterval = setInterval(updateTimer, 1000);
 
-            // Calcula automaticamente a rota até o destino escolhido ao iniciar
-            if (chosenDest) {
+            if (selectedStationLoc && selectedStationLoc.lat !== undefined && selectedStationLoc.lng !== undefined) {
+                renderRouteOnMap(parseFloat(selectedStationLoc.lat), parseFloat(selectedStationLoc.lng), `${selectedStationLoc.name} (${selectedStationLoc.secretaria})`).then(() => {
+                    updateLiveRouteSummaryUI(currentPosition?.lat, currentPosition?.lng);
+                });
+            } else if (chosenDest) {
                 calculateDistance({ silentIfAmbiguous: true }).then(() => {
                     updateLiveRouteSummaryUI(currentPosition?.lat, currentPosition?.lng);
                 });
@@ -1262,8 +1959,10 @@
 
         function activateOdometroFallback() {
             isManualKmMode = true;
-            document.getElementById('gps-status').innerText = "Modo Odômetro (KM)";
-            document.getElementById('gps-status').className = "text-[11px] sm:text-xs px-2.5 py-0.5 rounded-full font-medium bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
+            document.getElementById('gps-status').innerText = currentTripType === 'Abastecimento' ? "Indo ao Posto (KM)" : "Modo Odômetro (KM)";
+            document.getElementById('gps-status').className = currentTripType === 'Abastecimento'
+                ? "text-[11px] sm:text-xs px-2.5 py-0.5 rounded-full font-medium bg-amber-500/20 text-amber-300 border border-amber-500/30"
+                : "text-[11px] sm:text-xs px-2.5 py-0.5 rounded-full font-medium bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
             document.getElementById('gps-accuracy').innerText = "Manual / Painel";
         }
 
@@ -1277,7 +1976,7 @@
 
             trackingWatchId = navigator.geolocation.watchPosition(
                 position => {
-                    document.getElementById('gps-status').innerText = "GPS Ativo";
+                    document.getElementById('gps-status').innerText = currentTripType === 'Abastecimento' ? "GPS Ativo (Abastec.)" : "GPS Ativo";
                     document.getElementById('gps-status').className = "text-[11px] sm:text-xs px-2.5 py-0.5 rounded-full font-medium bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 animate-pulse";
 
                     const lat = position.coords.latitude;
@@ -1290,31 +1989,34 @@
                     document.getElementById('gps-speed').innerText = `${speed} km/h`;
                     document.getElementById('gps-accuracy').innerText = accuracy;
 
-                    const userIcon = L.divIcon({
-                        className: 'custom-user-icon',
-                        html: `<div style="background-color:#0ea5e9;width:20px;height:20px;border-radius:50%;border:3px solid white;box-shadow:0 0 12px rgba(14,165,233,0.9);"></div>`,
-                        iconSize: [20, 20],
-                        iconAnchor: [10, 10]
-                    });
+                    if (!map) initMap();
+                    if (map) {
+                        const userIcon = L.divIcon({
+                            className: 'custom-user-icon',
+                            html: `<div style="background-color:#0ea5e9;width:20px;height:20px;border-radius:50%;border:3px solid white;box-shadow:0 0 12px rgba(14,165,233,0.9);"></div>`,
+                            iconSize: [20, 20],
+                            iconAnchor: [10, 10]
+                        });
 
-                    if (!userMarker) {
-                        userMarker = L.marker([lat, lng], { icon: userIcon }).addTo(map).bindPopup("Sua Localização GPS");
-                    } else {
-                        userMarker.setLatLng([lat, lng]);
-                    }
-
-                    if (trackedPath.length > 0) {
-                        const lastPoint = trackedPath[trackedPath.length - 1];
-                        const stepDist = calculateHaversineDistance(lastPoint.lat, lastPoint.lng, lat, lng);
-                        if (stepDist > 0.005) {
-                            totalTrackedDistanceKm += stepDist;
-                            trackedPath.push({ lat, lng });
-                            trackedPolyline.addLatLng([lat, lng]);
-                            map.panTo([lat, lng]);
+                        if (!userMarker) {
+                            userMarker = L.marker([lat, lng], { icon: userIcon }).addTo(map).bindPopup("Sua Localização GPS");
+                        } else {
+                            userMarker.setLatLng([lat, lng]);
                         }
-                    } else {
-                        trackedPath.push({ lat, lng });
-                        trackedPolyline.addLatLng([lat, lng]);
+
+                        if (trackedPath.length > 0) {
+                            const lastPoint = trackedPath[trackedPath.length - 1];
+                            const stepDist = calculateHaversineDistance(lastPoint.lat, lastPoint.lng, lat, lng);
+                            if (stepDist > 0.005) {
+                                totalTrackedDistanceKm += stepDist;
+                                trackedPath.push({ lat, lng });
+                                if (trackedPolyline) trackedPolyline.addLatLng([lat, lng]);
+                                map.panTo([lat, lng]);
+                            }
+                        } else {
+                            trackedPath.push({ lat, lng });
+                            if (trackedPolyline) trackedPolyline.addLatLng([lat, lng]);
+                        }
                     }
 
                     document.getElementById('gps-distance').innerText = totalTrackedDistanceKm.toFixed(2);
@@ -1338,6 +2040,25 @@
         }
 
         function stopTracking() {
+            const isFuel = currentTripType === 'Abastecimento';
+            const stopTitle = document.getElementById('stop-modal-title');
+            const stopFuelBanner = document.getElementById('stop-fuel-alert-banner');
+            const stopSubmitBtn = document.getElementById('btn-confirm-stop-submit');
+
+            if (stopTitle) {
+                stopTitle.innerHTML = isFuel
+                    ? `<i class="fa-solid fa-gas-pump text-amber-400"></i> Chegada ao Posto — Informar KM Final`
+                    : `<i class="fa-solid fa-flag-checkered text-rose-500"></i> Informar KM Final do Veículo`;
+            }
+            if (stopFuelBanner) {
+                stopFuelBanner.classList.toggle('hidden', !isFuel);
+            }
+            if (stopSubmitBtn) {
+                stopSubmitBtn.innerHTML = isFuel
+                    ? `<i class="fa-solid fa-gas-pump"></i> Continuar para Litros & KM`
+                    : `<i class="fa-solid fa-check"></i> Finalizar & Salvar Trajeto`;
+            }
+
             document.getElementById('summary-km-start').innerText = tripStartKm !== null ? `${tripStartKm.toFixed(1)} km` : '--';
             document.getElementById('summary-km-gps').innerText = isManualKmMode ? 'Modo Odômetro' : `${totalTrackedDistanceKm.toFixed(2)} km`;
             document.getElementById('stop-km-value').value = tripStartKm !== null ? (tripStartKm + totalTrackedDistanceKm).toFixed(1) : '';
@@ -1353,7 +2074,7 @@
             const start = tripStartKm || 0;
             const end = parseFloat(document.getElementById('stop-km-value').value);
             const displayEl = document.getElementById('trip-total-calculated');
-            
+
             if (!isNaN(end) && end >= start) {
                 const diff = end - start;
                 displayEl.innerText = `${diff.toFixed(2)} km`;
@@ -1374,6 +2095,7 @@
             }
 
             tripEndKm = endKm;
+            const wasFuelTrip = currentTripType === 'Abastecimento';
 
             if (trackingWatchId !== null) navigator.geolocation.clearWatch(trackingWatchId);
             if (trackingTimerInterval) clearInterval(trackingTimerInterval);
@@ -1390,9 +2112,33 @@
 
             openLogModal();
             if (tripDriverName) document.getElementById('log-driver').value = tripDriverName;
+            if (tripVehicle) {
+                populateVehicleSelects(tripVehicle);
+            }
+            const resolvedDest = tripRouteDestination
+                || (activeDestination ? `${activeOrigin.shortName || activeOrigin.name.split(',')[0]} ➔ ${activeDestination.shortName || activeDestination.name.split(',')[0]}` : '')
+                || (document.getElementById('calc-address')?.value.trim() || '');
+            if (resolvedDest) {
+                document.getElementById('trip-destination').value = resolvedDest;
+            }
             if (tripStartKm !== null) document.getElementById('log-km-start').value = tripStartKm;
             document.getElementById('log-km-end').value = tripEndKm;
             calcKmDiff();
+
+            if (wasFuelTrip) {
+                document.getElementById('log-type').value = 'Abastecimento';
+                document.getElementById('modal-log-title').innerText = "Registrar Abastecimento (KM & Litros)";
+                toggleLogTypeFields();
+                updateFuelAvgPreview();
+                setTimeout(() => document.getElementById('log-liters')?.focus(), 120);
+            } else {
+                document.getElementById('log-type').value = 'Viagem';
+                document.getElementById('modal-log-title').innerText = "Novo Lançamento de Viagem";
+                toggleLogTypeFields();
+            }
+
+            currentTripType = 'Viagem';
+            updateLiveRouteSummaryUI();
         }
 
         // LEITURA INTELIGENTE DE PAINEL COM GEMINI VISION API (OCR)
@@ -1521,7 +2267,7 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
             }
         }
 
-        // --- GESTÃO DE LOCAIS UNIFICADA (PREFEITURA + KMZ + SUPABASE + CACHE LOCAL) ---
+        // --- GESTÃO DE LOCAIS UNIFICADA (PREFEITURA + POSTOS + KMZ + SUPABASE + CACHE LOCAL) ---
         async function loadLocations() {
             setCloudStatus('syncing');
             const localCacheRaw = localStorage.getItem('fleet_locations_v4');
@@ -1530,83 +2276,93 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
                 try { localCache = JSON.parse(localCacheRaw); } catch (e) {}
             }
 
-            try {
-                let allRows = [];
-                let from = 0;
-                const step = 1000;
-                let hasError = false;
+            if (sbClient) {
+                try {
+                    let allRows = [];
+                    let from = 0;
+                    const step = 1000;
+                    let hasError = false;
 
-                while (true) {
-                    const { data, error } = await sbClient
-                        .from('fleet_locations')
-                        .select('*')
-                        .order('id', { ascending: true })
-                        .range(from, from + step - 1);
+                    while (true) {
+                        const { data, error } = await sbClient
+                            .from('fleet_locations')
+                            .select('*')
+                            .order('id', { ascending: true })
+                            .range(from, from + step - 1);
 
-                    if (error) {
-                        console.error("Supabase loadLocations error:", error);
-                        hasError = true;
-                        break;
+                        if (error) {
+                            console.error("Supabase loadLocations error:", error);
+                            hasError = true;
+                            break;
+                        }
+                        if (!data || data.length === 0) break;
+                        allRows = allRows.concat(data);
+                        if (data.length < step) break;
+                        from += step;
                     }
-                    if (!data || data.length === 0) break;
-                    allRows = allRows.concat(data);
-                    if (data.length < step) break;
-                    from += step;
-                }
 
-                if (!hasError && allRows.length > 0) {
-                    locations = allRows.map(row => {
-                        const cachedMatch = localCache ? localCache.find(c => c.name === row.name && c.secretaria === row.secretaria) : null;
-                        return {
-                            id: row.id,
-                            secretaria: row.secretaria || 'GERAL',
-                            name: row.name,
-                            address: row.address || '',
-                            number: row.number || 'SN',
-                            neighborhood: row.neighborhood || 'Mairiporã',
-                            cepFormatted: row.cep_formatted || '07600-000',
-                            phone: row.phone || '',
-                            lat: row.lat !== undefined && row.lat !== null ? parseFloat(row.lat) : (cachedMatch ? cachedMatch.lat : undefined),
-                            lng: row.lng !== undefined && row.lng !== null ? parseFloat(row.lng) : (cachedMatch ? cachedMatch.lng : undefined),
-                            description: row.description || (cachedMatch ? cachedMatch.description : ''),
-                            source: row.source || (cachedMatch ? cachedMatch.source : '')
-                        };
-                    });
-
-                    let needsCloudPush = false;
-                    if (localCache) {
-                        localCache.forEach(c => {
-                            const exists = locations.some(l => l.name === c.name && l.secretaria === c.secretaria);
-                            if (!exists) {
-                                locations.push(c);
-                                needsCloudPush = true;
-                            }
+                    if (!hasError && allRows.length > 0) {
+                        locations = allRows.map(row => {
+                            const cachedMatch = localCache ? localCache.find(c => c.name === row.name && c.secretaria === row.secretaria) : null;
+                            return {
+                                id: row.id,
+                                secretaria: row.secretaria || 'GERAL',
+                                name: row.name,
+                                address: row.address || '',
+                                number: row.number || 'SN',
+                                neighborhood: row.neighborhood || 'Mairiporã',
+                                cepFormatted: row.cep_formatted || '07600-000',
+                                phone: row.phone || '',
+                                lat: row.lat !== undefined && row.lat !== null ? parseFloat(row.lat) : (cachedMatch ? cachedMatch.lat : undefined),
+                                lng: row.lng !== undefined && row.lng !== null ? parseFloat(row.lng) : (cachedMatch ? cachedMatch.lng : undefined),
+                                description: row.description || (cachedMatch ? cachedMatch.description : ''),
+                                source: row.source || (cachedMatch ? cachedMatch.source : '')
+                            };
                         });
-                    }
 
-                    localStorage.setItem('fleet_locations_v4', JSON.stringify(locations));
-                    setCloudStatus('online');
-                    if (needsCloudPush) await syncAllLocationsToCloud(false);
-                    return;
-                } else if (!hasError && allRows.length === 0) {
-                    locations = localCache && localCache.length > 0 ? localCache : [...DEFAULT_LOCATIONS];
-                    await syncAllLocationsToCloud(false);
-                    return;
+                        let needsCloudPush = false;
+                        if (localCache) {
+                            localCache.forEach(c => {
+                                const exists = locations.some(l => l.name === c.name && l.secretaria === c.secretaria);
+                                if (!exists) {
+                                    locations.push(c);
+                                    needsCloudPush = true;
+                                }
+                            });
+                        }
+
+                        const addedStations = ensureGasStationsInLocations(locations);
+                        if (addedStations > 0) needsCloudPush = true;
+
+                        localStorage.setItem('fleet_locations_v4', JSON.stringify(locations));
+                        setCloudStatus('online');
+                        if (needsCloudPush) await syncAllLocationsToCloud(false);
+                        return;
+                    } else if (!hasError && allRows.length === 0) {
+                        locations = localCache && localCache.length > 0 ? localCache : [...DEFAULT_LOCATIONS];
+                        ensureGasStationsInLocations(locations);
+                        await syncAllLocationsToCloud(false);
+                        return;
+                    }
+                } catch (e) {
+                    console.error("Falha ao buscar pontos da nuvem:", e);
                 }
-            } catch (e) {
-                console.error("Falha ao buscar pontos da nuvem:", e);
             }
 
-            setCloudStatus('offline', 'Erro Rede/Tabela');
+            setCloudStatus('offline', 'Local');
             if (localCache && localCache.length > 0) {
                 locations = localCache;
             } else {
                 const oldV3 = localStorage.getItem('fleet_locations_v3');
                 if (oldV3) {
-                    try { locations = JSON.parse(oldV3); } catch(e) { locations = [...DEFAULT_LOCATIONS]; }
+                    try { locations = JSON.parse(oldV3); } catch (e) { locations = [...DEFAULT_LOCATIONS]; }
                 } else {
                     locations = [...DEFAULT_LOCATIONS];
                 }
+            }
+            const addedOffline = ensureGasStationsInLocations(locations);
+            if (addedOffline > 0) {
+                localStorage.setItem('fleet_locations_v4', JSON.stringify(locations));
             }
         }
 
@@ -1624,6 +2380,10 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
 
         async function syncAllLocationsToCloud(notifyUser = false) {
             localStorage.setItem('fleet_locations_v4', JSON.stringify(locations));
+            if (!sbClient) {
+                setCloudStatus('offline', 'Sem SDK');
+                return;
+            }
             setCloudStatus('syncing');
 
             try {
@@ -1631,7 +2391,7 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
                 if (delError) {
                     console.error("Erro ao limpar fleet_locations:", delError);
                     setCloudStatus('offline', delError.code || 'RLS');
-                    if (notifyUser) showToast(`Erro Supabase (${delError.message}). Verifique o SQL da tabela.`, true);
+                    if (notifyUser) showToast(`Erro Supabase (${delError.message}). Verifique as políticas RLS da tabela.`, true);
                     return;
                 }
 
@@ -1652,7 +2412,6 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
                 let res = await insertLocationsInBatches(fullPayload);
 
                 if (res.error && (res.error.message?.includes('column') || res.error.code === '42703' || res.error.code === 'PGRST204')) {
-                    console.warn("Tabela remota sem colunas KMZ estendidas; gravando colunas padrão...");
                     const basicPayload = locations.map(loc => ({
                         secretaria: loc.secretaria || 'GERAL',
                         name: loc.name,
@@ -1689,7 +2448,7 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
         }
 
         async function restoreDefaultLocations() {
-            if (confirm("Deseja restaurar a lista padrão de pontos da Prefeitura de Mairiporã? (Isso substituirá os pontos atuais. Faça um Backup JSON antes se precisar.)")) {
+            if (confirm("Deseja restaurar a lista padrão de pontos da Prefeitura e Postos de Combustível de Mairiporã? (Isso substituirá os pontos atuais. Faça um Backup JSON antes se precisar.)")) {
                 locations = [...DEFAULT_LOCATIONS];
                 await syncAllLocationsToCloud(true);
                 updatePointsBadge();
@@ -1717,12 +2476,14 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
         function populatePrefeituraDropdown() {
             const selectDest = document.getElementById('calc-select');
             const selectOrig = document.getElementById('origin-select');
-            
-            selectDest.innerHTML = '<option value="">-- Escolha um Ponto Salvo / KMZ ou digite no campo abaixo --</option>';
-            if (selectOrig) {
-                selectOrig.innerHTML = '<option value="">-- Selecione o Ponto de Partida (Prefeitura ou KMZ) --</option>';
+
+            if (selectDest) {
+                selectDest.innerHTML = '<option value="">-- Escolha um Ponto Salvo / Posto / KMZ ou digite no campo abaixo --</option>';
             }
-            
+            if (selectOrig) {
+                selectOrig.innerHTML = '<option value="">-- Selecione o Ponto de Partida (Prefeitura, Posto ou KMZ) --</option>';
+            }
+
             const grouped = {};
             locations.forEach((loc, idx) => {
                 const sec = loc.secretaria || 'GERAL';
@@ -1731,22 +2492,27 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
             });
 
             for (const sec in grouped) {
+                const isFuelGroup = sec.includes('POSTO') || sec.includes('COMBUST');
+                const groupPrefix = isFuelGroup ? '⛽' : '📁';
+
                 const optGroupDest = document.createElement('optgroup');
-                optGroupDest.label = `📁 ${sec}`;
-                
+                optGroupDest.label = `${groupPrefix} ${sec}`;
+
                 const optGroupOrig = document.createElement('optgroup');
-                optGroupOrig.label = `📁 ${sec}`;
+                optGroupOrig.label = `${groupPrefix} ${sec}`;
 
                 grouped[sec].forEach(loc => {
                     const hasCoords = (loc.lat !== undefined && loc.lng !== undefined && !isNaN(loc.lat) && !isNaN(loc.lng));
                     const coordTag = hasCoords ? ' [GPS Exato]' : '';
                     const addrPart = loc.address ? ` - ${loc.address}${loc.number && loc.number !== 'SN' ? ', ' + loc.number : ''}` : '';
                     const labelText = `${loc.name}${addrPart}${coordTag}`;
-                    
-                    const optD = document.createElement('option');
-                    optD.value = loc.originalIndex;
-                    optD.textContent = labelText;
-                    optGroupDest.appendChild(optD);
+
+                    if (selectDest) {
+                        const optD = document.createElement('option');
+                        optD.value = loc.originalIndex;
+                        optD.textContent = labelText;
+                        optGroupDest.appendChild(optD);
+                    }
 
                     if (selectOrig) {
                         const optO = document.createElement('option');
@@ -1755,7 +2521,7 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
                         optGroupOrig.appendChild(optO);
                     }
                 });
-                selectDest.appendChild(optGroupDest);
+                if (selectDest) selectDest.appendChild(optGroupDest);
                 if (selectOrig) selectOrig.appendChild(optGroupOrig);
             }
         }
@@ -1764,7 +2530,7 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
         function setOriginMode(mode) {
             originMode = mode;
             const modes = ['dti', 'gps', 'prefeitura', 'custom'];
-            
+
             modes.forEach(m => {
                 const btn = document.getElementById(`orig-btn-${m}`);
                 if (btn) {
@@ -1802,7 +2568,7 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
 
             if (map && dtiMarker) {
                 dtiMarker.setLatLng([activeOrigin.lat, activeOrigin.lng]);
-                dtiMarker.setPopupContent(`<b>PONTO DE PARTIDA ATIVO</b><br>${activeOrigin.name}<br><small style="color:#34d399;">Arraste o marcador para ajustar</small>`).openPopup();
+                dtiMarker.setPopupContent(`<b>PONTO DE PARTIDA ATIVO</b><br>${escapeHTML(activeOrigin.name)}<br><small style="color:#34d399;">Arraste o marcador para ajustar</small>`).openPopup();
                 map.panTo([activeOrigin.lat, activeOrigin.lng]);
             }
 
@@ -1841,7 +2607,7 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
                         lng
                     }, "GPS Atual");
                 },
-                err => {
+                () => {
                     showHowToEnableGpsModal();
                     setOriginMode('dti');
                 },
@@ -1967,6 +2733,11 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
             list.forEach((loc) => {
                 const realIndex = locations.indexOf(loc);
                 const hasCoords = (loc.lat !== undefined && loc.lng !== undefined && !isNaN(loc.lat) && !isNaN(loc.lng));
+                const isFuel = isGasStationLocation(loc);
+                const badgeStyle = isFuel
+                    ? "px-2 py-0.5 bg-amber-500/15 text-amber-300 rounded font-semibold text-[10px] border border-amber-500/30"
+                    : "px-2 py-0.5 bg-brand-500/10 text-brand-400 rounded font-semibold text-[10px] border border-brand-500/20";
+
                 const coordHtml = hasCoords
                     ? `<span class="text-emerald-400 font-mono text-[11px]">${Number(loc.lat).toFixed(5)}, ${Number(loc.lng).toFixed(5)}</span>`
                     : `<span class="text-gray-500 text-[11px]">Via Endereço/CEP</span>`;
@@ -1975,15 +2746,15 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
                     const tr = document.createElement('tr');
                     tr.className = "hover:bg-gray-800/40 transition";
                     tr.innerHTML = `
-                        <td class="p-3.5"><span class="px-2 py-0.5 bg-brand-500/10 text-brand-400 rounded font-semibold text-[10px] border border-brand-500/20">${escapeHTML(loc.secretaria)}</span></td>
+                        <td class="p-3.5"><span class="${badgeStyle}">${isFuel ? '⛽ ' : ''}${escapeHTML(loc.secretaria)}</span></td>
                         <td class="p-3.5 font-bold text-white">${escapeHTML(loc.name)}</td>
                         <td class="p-3.5 text-gray-300 max-w-xs truncate" title="${escapeHTML(loc.description || loc.address || '')}">${escapeHTML(loc.address || loc.description || '--')}${loc.number && loc.number !== 'SN' ? ', ' + escapeHTML(loc.number) : ''}</td>
                         <td class="p-3.5">${coordHtml}</td>
                         <td class="p-3.5 font-mono text-gray-400 text-[11px]">${escapeHTML(loc.source || loc.cepFormatted || '--')}</td>
                         <td class="p-3.5 text-center whitespace-nowrap">
-                            <button onclick="routeToLocation(${realIndex})" class="text-emerald-400 hover:text-emerald-300 px-2 py-1" title="Traçar rota até este ponto"><i class="fa-solid fa-route"></i></button>
-                            <button onclick="editLocation(${realIndex})" class="text-brand-400 hover:text-brand-300 px-2 py-1" title="Editar"><i class="fa-solid fa-pen"></i></button>
-                            <button onclick="deleteLocation(${realIndex})" class="text-rose-400 hover:text-rose-300 px-2 py-1" title="Excluir"><i class="fa-solid fa-trash"></i></button>
+                            <button type="button" onclick="routeToLocation(${realIndex})" class="text-emerald-400 hover:text-emerald-300 px-2 py-1" title="Traçar rota até este ponto"><i class="fa-solid fa-route"></i></button>
+                            <button type="button" onclick="editLocation(${realIndex})" class="text-brand-400 hover:text-brand-300 px-2 py-1" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                            <button type="button" onclick="deleteLocation(${realIndex})" class="text-rose-400 hover:text-rose-300 px-2 py-1" title="Excluir"><i class="fa-solid fa-trash"></i></button>
                         </td>
                     `;
                     tbody.appendChild(tr);
@@ -1994,11 +2765,11 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
                     card.className = "p-3.5 space-y-2 bg-gray-900/60";
                     card.innerHTML = `
                         <div class="flex items-center justify-between gap-2">
-                            <span class="px-2 py-0.5 bg-brand-500/10 text-brand-400 rounded font-semibold text-[10px] border border-brand-500/20">${escapeHTML(loc.secretaria)}</span>
+                            <span class="${badgeStyle}">${isFuel ? '⛽ ' : ''}${escapeHTML(loc.secretaria)}</span>
                             <div class="flex items-center gap-1">
-                                <button onclick="routeToLocation(${realIndex})" class="text-emerald-400 hover:text-emerald-300 p-1.5" title="Traçar rota"><i class="fa-solid fa-route text-xs"></i></button>
-                                <button onclick="editLocation(${realIndex})" class="text-brand-400 hover:text-brand-300 p-1.5" title="Editar"><i class="fa-solid fa-pen text-xs"></i></button>
-                                <button onclick="deleteLocation(${realIndex})" class="text-rose-400 hover:text-rose-300 p-1.5" title="Excluir"><i class="fa-solid fa-trash text-xs"></i></button>
+                                <button type="button" onclick="routeToLocation(${realIndex})" class="text-emerald-400 hover:text-emerald-300 p-1.5" title="Traçar rota"><i class="fa-solid fa-route text-xs"></i></button>
+                                <button type="button" onclick="editLocation(${realIndex})" class="text-brand-400 hover:text-brand-300 p-1.5" title="Editar"><i class="fa-solid fa-pen text-xs"></i></button>
+                                <button type="button" onclick="deleteLocation(${realIndex})" class="text-rose-400 hover:text-rose-300 p-1.5" title="Excluir"><i class="fa-solid fa-trash text-xs"></i></button>
                             </div>
                         </div>
                         <h4 class="font-bold text-sm text-white">${escapeHTML(loc.name)}</h4>
@@ -2142,7 +2913,9 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
         // --- MAPA LEAFLET & CALCULADORA ---
         function initMap() {
             if (map || typeof L === 'undefined') return;
-            
+            const mapEl = document.getElementById('map');
+            if (!mapEl) return;
+
             map = L.map('map', {
                 center: [activeOrigin.lat, activeOrigin.lng],
                 zoom: 14,
@@ -2188,7 +2961,7 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
 
             dtiMarker = L.marker([activeOrigin.lat, activeOrigin.lng], { icon: dtiIcon, draggable: true })
                 .addTo(map)
-                .bindPopup(`<b>PONTO DE PARTIDA ATIVO</b><br>${activeOrigin.name}<br><small style="color:#34d399;">Arraste o marcador para ajustar</small>`)
+                .bindPopup(`<b>PONTO DE PARTIDA ATIVO</b><br>${escapeHTML(activeOrigin.name)}<br><small style="color:#34d399;">Arraste o marcador para ajustar</small>`)
                 .openPopup();
 
             dtiMarker.on('dragend', function(event) {
@@ -2217,6 +2990,7 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
         }
 
         function toggleAllMapMarkers() {
+            if (!map) initMap();
             if (!map || !allPointsLayer) return;
             allPointsLayer.clearLayers();
             const show = document.getElementById('toggle-all-pins')?.checked;
@@ -2225,21 +2999,22 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
             const boundsList = [];
             locations.forEach((loc, idx) => {
                 if (loc.lat !== undefined && loc.lng !== undefined && !isNaN(loc.lat) && !isNaN(loc.lng)) {
+                    const isFuel = isGasStationLocation(loc);
                     const m = L.circleMarker([loc.lat, loc.lng], {
-                        radius: 6,
-                        fillColor: '#0ea5e9',
+                        radius: isFuel ? 7 : 6,
+                        fillColor: isFuel ? '#f59e0b' : '#0ea5e9',
                         color: '#ffffff',
                         weight: 1.5,
                         opacity: 1,
-                        fillOpacity: 0.85
+                        fillOpacity: 0.9
                     }).addTo(allPointsLayer);
 
                     m.bindPopup(`
                         <div style="font-size:12px;">
-                            <strong>${escapeHTML(loc.name)}</strong><br>
-                            <span style="color:#38bdf8;">📁 ${escapeHTML(loc.secretaria)}</span><br>
+                            <strong>${isFuel ? '⛽ ' : ''}${escapeHTML(loc.name)}</strong><br>
+                            <span style="color:${isFuel ? '#fbbf24' : '#38bdf8'};">${isFuel ? '⛽' : '📁'} ${escapeHTML(loc.secretaria)}</span><br>
                             <span style="color:#94a3b8;">🌐 ${loc.lat}, ${loc.lng}</span><br>
-                            <button onclick="routeToLocation(${idx})" style="margin-top:6px;background:#0284c7;color:white;border:none;padding:4px 8px;border-radius:6px;cursor:pointer;font-weight:600;">Traçar Rota até Aqui</button>
+                            <button type="button" onclick="routeToLocation(${idx})" style="margin-top:6px;background:${isFuel ? '#d97706' : '#0284c7'};color:white;border:none;padding:4px 8px;border-radius:6px;cursor:pointer;font-weight:600;">Traçar Rota até Aqui</button>
                         </div>
                     `);
                     boundsList.push([loc.lat, loc.lng]);
@@ -2320,11 +3095,11 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
                         if (vData && vData.logradouro) {
                             candidates = await geocodeAddressCandidates(`${vData.logradouro}, Mairiporã, SP`);
                         }
-                    } catch(e){}
+                    } catch (e) {}
                 }
 
                 if (candidates.length === 0) {
-                    let cleanQuery = cleanAddressString(inputSearch);
+                    const cleanQuery = cleanAddressString(inputSearch);
                     candidates = await geocodeAddressCandidates(`${cleanQuery}, Mairiporã, SP`);
                 }
             }
@@ -2341,8 +3116,8 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
             if (selectValue !== "") {
                 selectedLoc = locations[parseInt(selectValue)];
             } else if (inputSearch !== "") {
-                selectedLoc = locations.find(l => 
-                    l.name.toLowerCase().includes(inputSearch.toLowerCase()) || 
+                selectedLoc = locations.find(l =>
+                    l.name.toLowerCase().includes(inputSearch.toLowerCase()) ||
                     (l.address && l.address.toLowerCase().includes(inputSearch.toLowerCase())) ||
                     (l.cepFormatted && l.cepFormatted.includes(inputSearch))
                 );
@@ -2377,10 +3152,9 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
                 } else {
                     openAddressPickerModal(candidates, 'destination');
                 }
-
             } catch (err) {
                 if (!silentIfAmbiguous) {
-                    showGpsError(`<p>${err.message || "Não foi possível localizar o endereço solicitado."}</p>`);
+                    showGpsError(`<p>${escapeHTML(err.message || "Não foi possível localizar o endereço solicitado.")}</p>`);
                 }
             } finally {
                 btn.innerHTML = originalBtn;
@@ -2424,7 +3198,7 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
             const listEl = document.getElementById('address-candidates-list');
             const titleEl = document.getElementById('address-picker-title');
             const subtitleEl = document.getElementById('address-picker-subtitle');
-            
+
             listEl.innerHTML = '';
 
             if (targetRole === 'origin') {
@@ -2454,14 +3228,16 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
                     closeAddressPickerModal();
                 };
 
+                const shortTitle = escapeHTML(cand.displayName.split(',')[0]);
+                const fullSub = escapeHTML(cand.displayName);
                 btn.innerHTML = `
                     <div class="flex items-start gap-2.5">
                         <div class="p-2 ${targetRole === 'origin' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-brand-500/10 text-brand-400'} rounded-lg mt-0.5">
                             <i class="fa-solid fa-location-dot"></i>
                         </div>
                         <div>
-                            <p class="text-xs font-semibold text-gray-200 group-hover:text-brand-400 transition">${cand.displayName.split(',')[0]}</p>
-                            <p class="text-[11px] text-gray-400 leading-relaxed">${cand.displayName}</p>
+                            <p class="text-xs font-semibold text-gray-200 group-hover:text-brand-400 transition">${shortTitle}</p>
+                            <p class="text-[11px] text-gray-400 leading-relaxed">${fullSub}</p>
                         </div>
                     </div>
                 `;
@@ -2478,6 +3254,7 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
         // --- CÁLCULO DE ROTAS PELAS VIAS (OSRM API) ---
         async function renderRouteOnMap(destLat, destLng, labelText) {
             if (!map) initMap();
+            if (!map) return;
 
             activeDestination = {
                 name: labelText,
@@ -2494,19 +3271,20 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
 
             if (dtiMarker) {
                 dtiMarker.setLatLng([activeOrigin.lat, activeOrigin.lng]);
-                dtiMarker.setPopupContent(`<b>PONTO DE PARTIDA:</b><br>${activeOrigin.name}<br><small style="color:#34d399;">Arraste o marcador para ajustar</small>`);
+                dtiMarker.setPopupContent(`<b>PONTO DE PARTIDA:</b><br>${escapeHTML(activeOrigin.name)}<br><small style="color:#34d399;">Arraste o marcador para ajustar</small>`);
             }
 
+            const isFuelDest = labelText.toUpperCase().includes('POSTO');
             const destIcon = L.divIcon({
                 className: 'custom-dest-icon',
-                html: `<div style="background-color:#ef4444;width:24px;height:24px;border-radius:50%;border:3px solid white;box-shadow:0 0 12px rgba(239,68,68,0.9);display:flex;align-items:center;justify-content:center;color:white;font-size:11px;"><i class="fa-solid fa-flag-checkered"></i></div>`,
+                html: `<div style="background-color:${isFuelDest ? '#f59e0b' : '#ef4444'};width:24px;height:24px;border-radius:50%;border:3px solid white;box-shadow:0 0 12px ${isFuelDest ? 'rgba(245,158,11,0.9)' : 'rgba(239,68,68,0.9)'};display:flex;align-items:center;justify-content:center;color:white;font-size:11px;"><i class="fa-solid ${isFuelDest ? 'fa-gas-pump' : 'fa-flag-checkered'}"></i></div>`,
                 iconSize: [24, 24],
                 iconAnchor: [12, 12]
             });
 
             destinationMarker = L.marker([destLat, destLng], { icon: destIcon })
                 .addTo(map)
-                .bindPopup(`<b>DESTINO CONFIRMADO:</b><br>${labelText}`)
+                .bindPopup(`<b>${isFuelDest ? 'POSTO DE ABASTECIMENTO:' : 'DESTINO CONFIRMADO:'}</b><br>${escapeHTML(labelText)}`)
                 .openPopup();
 
             const originShort = activeOrigin.shortName || activeOrigin.name.split(',')[0];
@@ -2531,6 +3309,7 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
         }
 
         function clearRoutePolylines() {
+            if (!map) return;
             routePolylines.forEach(p => map.removeLayer(p));
             routePolylines = [];
         }
@@ -2548,7 +3327,7 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
             availableRoutes.forEach((route, index) => {
                 const isSelected = (index === selectedRouteIndex);
                 const coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
-                
+
                 const distanceKm = (route.distance / 1000).toFixed(2);
                 const durationMin = Math.round(route.duration / 60);
 
@@ -2566,12 +3345,12 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
                 optBtn.type = 'button';
                 optBtn.onclick = () => selectRouteOption(index);
                 optBtn.className = `p-2.5 rounded-xl border text-left transition flex items-center justify-between ${
-                    isSelected 
-                        ? 'bg-brand-500/20 border-brand-500 text-white font-semibold shadow-md' 
+                    isSelected
+                        ? 'bg-brand-500/20 border-brand-500 text-white font-semibold shadow-md'
                         : 'bg-gray-950/60 border-gray-800 text-gray-400 hover:bg-gray-800/40 hover:text-gray-200'
                 }`;
 
-                const summaryName = route.legs[0]?.summary ? `via ${route.legs[0].summary}` : `Opção de Trajeto ${index + 1}`;
+                const summaryName = escapeHTML(route.legs[0]?.summary ? `via ${route.legs[0].summary}` : `Opção de Trajeto ${index + 1}`);
 
                 optBtn.innerHTML = `
                     <div class="flex items-center gap-2">
@@ -2659,46 +3438,57 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
             const mins = Math.floor((diffMs / (1000 * 60)) % 60);
             const hrs = Math.floor(diffMs / (1000 * 60 * 60));
 
-            document.getElementById('gps-timer').innerText = 
+            document.getElementById('gps-timer').innerText =
                 `${String(hrs).padStart(2,'0')}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
         }
 
         // --- LANÇAMENTOS / HISTÓRICO (SUPABASE + CACHE LOCAL) ---
         async function loadLogs() {
             setCloudStatus('syncing');
-            try {
-                const { data, error } = await sbClient
-                    .from('fleet_logs')
-                    .select('*')
-                    .order('datetime', { ascending: false });
-
-                if (!error && data) {
-                    logs = data.map(row => ({
-                        id: row.id,
-                        datetime: row.datetime,
-                        driver: row.driver,
-                        type: row.type,
-                        destination: row.destination,
-                        kmStart: row.km_start,
-                        kmEnd: row.km_end,
-                        kmDiff: row.km_diff,
-                        liters: row.liters,
-                        price: row.price,
-                        notes: row.notes
-                    }));
-                    localStorage.setItem('fleet_logs_v1', JSON.stringify(logs));
-                    setCloudStatus('online');
-                    return;
-                } else if (error) {
-                    console.error("Supabase loadLogs error:", error);
-                }
-            } catch (e) {}
-
-            setCloudStatus('offline');
-            const saved = localStorage.getItem('fleet_logs_v1');
-            if (saved) {
-                try { logs = JSON.parse(saved); } catch(e) { logs = []; }
+            const localRaw = localStorage.getItem('fleet_logs_v1');
+            let localLogs = [];
+            if (localRaw) {
+                try { localLogs = JSON.parse(localRaw); } catch (e) { localLogs = []; }
             }
+
+            if (sbClient) {
+                try {
+                    const { data, error } = await sbClient
+                        .from('fleet_logs')
+                        .select('*')
+                        .order('datetime', { ascending: false });
+
+                    if (!error && data) {
+                        logs = data.map(row => {
+                            const localMatch = localLogs.find(l => l.id === row.id || (l.datetime === row.datetime && l.driver === row.driver));
+                            return {
+                                id: row.id,
+                                datetime: row.datetime,
+                                driver: row.driver,
+                                vehicle: row.vehicle || (localMatch ? localMatch.vehicle : '') || '',
+                                type: row.type,
+                                destination: row.destination,
+                                kmStart: row.km_start,
+                                kmEnd: row.km_end,
+                                kmDiff: row.km_diff,
+                                liters: row.liters,
+                                price: row.price,
+                                notes: row.notes
+                            };
+                        });
+                        localStorage.setItem('fleet_logs_v1', JSON.stringify(logs));
+                        setCloudStatus('online');
+                        return;
+                    } else if (error) {
+                        console.error("Supabase loadLogs error:", error);
+                    }
+                } catch (e) {
+                    console.error("Falha ao carregar logs do Supabase:", e);
+                }
+            }
+
+            setCloudStatus('offline', 'Local');
+            logs = localLogs;
         }
 
         function saveLogsToStorage() {
@@ -2713,30 +3503,33 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
             if (mobileContainer) mobileContainer.innerHTML = '';
 
             if (logs.length === 0) {
-                if (tbody) tbody.innerHTML = `<tr><td colspan="11" class="p-4 text-center text-gray-500">Nenhum registro cadastrado.</td></tr>`;
+                if (tbody) tbody.innerHTML = `<tr><td colspan="12" class="p-4 text-center text-gray-500">Nenhum registro cadastrado.</td></tr>`;
                 if (mobileContainer) mobileContainer.innerHTML = `<div class="p-4 text-center text-xs text-gray-500">Nenhum registro cadastrado.</div>`;
                 return;
             }
 
             logs.forEach((log, idx) => {
-                const media = (log.liters && log.kmDiff) ? (log.kmDiff / log.liters).toFixed(2) : '--';
-                
+                const media = (log.liters && log.kmDiff) ? (Number(log.kmDiff) / Number(log.liters)).toFixed(2) : '--';
+                const vehicleDisplay = log.vehicle || '--';
+                const dtFormatted = log.datetime ? new Date(log.datetime).toLocaleString('pt-BR') : '--';
+
                 if (tbody) {
                     const tr = document.createElement('tr');
                     tr.className = "hover:bg-gray-800/40 transition";
                     tr.innerHTML = `
-                        <td class="p-3.5">${new Date(log.datetime).toLocaleString('pt-BR')}</td>
+                        <td class="p-3.5 whitespace-nowrap">${escapeHTML(dtFormatted)}</td>
                         <td class="p-3.5 font-semibold text-white">${escapeHTML(log.driver)}</td>
+                        <td class="p-3.5"><span class="px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 whitespace-nowrap">${escapeHTML(vehicleDisplay)}</span></td>
                         <td class="p-3.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${log.type === 'Abastecimento' ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-brand-500/20 text-brand-400 border border-brand-500/30'}">${escapeHTML(log.type)}</span></td>
                         <td class="p-3.5 text-gray-300">${escapeHTML(log.destination || '--')}</td>
-                        <td class="p-3.5 text-right font-mono">${log.kmStart || '--'}</td>
-                        <td class="p-3.5 text-right font-mono">${log.kmEnd || '--'}</td>
-                        <td class="p-3.5 text-right font-mono font-bold text-brand-400">${log.kmDiff || '--'} km</td>
+                        <td class="p-3.5 text-right font-mono">${log.kmStart ?? '--'}</td>
+                        <td class="p-3.5 text-right font-mono">${log.kmEnd ?? '--'}</td>
+                        <td class="p-3.5 text-right font-mono font-bold text-brand-400">${log.kmDiff !== null && log.kmDiff !== undefined ? log.kmDiff + ' km' : '--'}</td>
                         <td class="p-3.5 text-right font-mono">${log.liters ? log.liters + ' L' : '--'}</td>
                         <td class="p-3.5 text-right font-mono">${log.price ? 'R$ ' + parseFloat(log.price).toFixed(2) : '--'}</td>
                         <td class="p-3.5 text-center font-mono font-bold text-emerald-400">${media}</td>
                         <td class="p-3.5 text-center">
-                            <button onclick="deleteLog(${idx})" class="text-rose-400 hover:text-rose-300 px-2 py-1"><i class="fa-solid fa-trash"></i></button>
+                            <button type="button" onclick="deleteLog(${idx})" class="text-rose-400 hover:text-rose-300 px-2 py-1"><i class="fa-solid fa-trash"></i></button>
                         </td>
                     `;
                     tbody.appendChild(tr);
@@ -2747,19 +3540,22 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
                     card.className = "p-3.5 space-y-2.5 bg-gray-900/60";
                     card.innerHTML = `
                         <div class="flex items-center justify-between text-xs">
-                            <span class="text-gray-400">${new Date(log.datetime).toLocaleString('pt-BR')}</span>
+                            <span class="text-gray-400">${escapeHTML(dtFormatted)}</span>
                             <div class="flex items-center gap-2">
                                 <span class="px-2 py-0.5 rounded text-[10px] font-bold ${log.type === 'Abastecimento' ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-brand-500/20 text-brand-400 border border-brand-500/30'}">${escapeHTML(log.type)}</span>
-                                <button onclick="deleteLog(${idx})" class="text-rose-400 hover:text-rose-300 p-1"><i class="fa-solid fa-trash text-xs"></i></button>
+                                <button type="button" onclick="deleteLog(${idx})" class="text-rose-400 hover:text-rose-300 p-1"><i class="fa-solid fa-trash text-xs"></i></button>
                             </div>
                         </div>
-                        <div class="flex items-center justify-between">
+                        <div class="flex items-center justify-between gap-2">
                             <h4 class="font-bold text-sm text-white">${escapeHTML(log.driver)}</h4>
-                            <span class="text-xs font-bold text-brand-400 font-mono">${log.kmDiff ? log.kmDiff + ' km' : '--'}</span>
+                            <span class="text-xs font-bold text-brand-400 font-mono">${log.kmDiff !== null && log.kmDiff !== undefined ? log.kmDiff + ' km' : '--'}</span>
+                        </div>
+                        <div class="text-[11px] text-emerald-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-car text-emerald-400"></i> <span>${escapeHTML(vehicleDisplay)}</span>
                         </div>
                         <p class="text-xs text-gray-300"><i class="fa-solid fa-location-dot text-gray-500 text-[11px] mr-1"></i> ${escapeHTML(log.destination || 'Sem destino cadastrado')}</p>
                         <div class="grid grid-cols-2 gap-2 pt-2 border-t border-gray-800 text-[11px] text-gray-400">
-                            <div>Km Início/Fim: <span class="text-gray-200 font-mono">${log.kmStart || '--'} / ${log.kmEnd || '--'}</span></div>
+                            <div>Km Início/Fim: <span class="text-gray-200 font-mono">${log.kmStart ?? '--'} / ${log.kmEnd ?? '--'}</span></div>
                             <div class="text-right">Média: <span class="text-emerald-400 font-bold font-mono">${media} km/L</span></div>
                         </div>
                     `;
@@ -2771,12 +3567,29 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
         function setDefaultDate() {
             const now = new Date();
             now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-            document.getElementById('log-datetime').value = now.toISOString().slice(0, 16);
+            const el = document.getElementById('log-datetime');
+            if (el) el.value = now.toISOString().slice(0, 16);
         }
 
         function toggleLogTypeFields() {
             const type = document.getElementById('log-type').value;
-            document.getElementById('fuel-fields').classList.toggle('hidden', type !== 'Abastecimento');
+            const isFuel = type === 'Abastecimento';
+            document.getElementById('fuel-fields').classList.toggle('hidden', !isFuel);
+            const litersEl = document.getElementById('log-liters');
+            if (litersEl) litersEl.required = isFuel;
+            updateFuelAvgPreview();
+        }
+
+        function updateFuelAvgPreview() {
+            const kmDiff = parseFloat(document.getElementById('log-km-diff')?.value);
+            const liters = parseFloat(document.getElementById('log-liters')?.value);
+            const preview = document.getElementById('log-fuel-avg-preview');
+            if (!preview) return;
+            if (!isNaN(kmDiff) && kmDiff > 0 && !isNaN(liters) && liters > 0) {
+                preview.textContent = `Média: ${(kmDiff / liters).toFixed(2)} km/L`;
+            } else {
+                preview.textContent = `Média: -- km/L`;
+            }
         }
 
         function calcKmDiff() {
@@ -2784,13 +3597,24 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
             const end = parseFloat(document.getElementById('log-km-end').value);
             if (!isNaN(start) && !isNaN(end) && end >= start) {
                 document.getElementById('log-km-diff').value = (end - start).toFixed(2);
+                updateFuelAvgPreview();
             }
         }
 
         function openLogModal() {
             document.getElementById('form-log').reset();
+            document.getElementById('modal-log-title').innerText = "Novo Lançamento";
             setDefaultDate();
             toggleLogTypeFields();
+            populateVehicleSelects(tripVehicle || DEFAULT_VEHICLES[0]);
+            const cBox = document.getElementById('log-custom-vehicle-box');
+            if (cBox) cBox.classList.add('hidden');
+            const defaultDest = tripRouteDestination
+                || (activeDestination ? `${activeOrigin.shortName || activeOrigin.name.split(',')[0]} ➔ ${activeDestination.shortName || activeDestination.name.split(',')[0]}` : '')
+                || (document.getElementById('calc-address')?.value.trim() || '');
+            if (defaultDest) {
+                document.getElementById('trip-destination').value = defaultDest;
+            }
             document.getElementById('modal-log').classList.remove('hidden');
         }
 
@@ -2800,300 +3624,610 @@ Regras obrigatórias de leitura baseadas na palavra-âncora "km" / "KM":
 
         async function saveLog(e) {
             e.preventDefault();
-            const newLog = {
-                datetime: document.getElementById('log-datetime').value,
-                driver: document.getElementById('log-driver').value.trim(),
-                type: document.getElementById('log-type').value,
-                destination: document.getElementById('trip-destination').value.trim(),
-                kmStart: parseFloat(document.getElementById('log-km-start').value) || null,
-                kmEnd: parseFloat(document.getElementById('log-km-end').value) || null,
-                kmDiff: parseFloat(document.getElementById('log-km-diff').value) || null,
-                liters: parseFloat(document.getElementById('log-liters').value) || null,
-                price: parseFloat(document.getElementById('log-price').value) || null,
-                notes: document.getElementById('log-notes').value.trim()
-            };
 
-            setCloudStatus('syncing');
-            let savedToCloud = false;
-            try {
-                const { data, error } = await sbClient
-                    .from('fleet_logs')
-                    .insert([{
-                        datetime: newLog.datetime,
-                        driver: newLog.driver,
-                        type: newLog.type,
-                        destination: newLog.destination,
-                        km_start: newLog.kmStart,
-                        km_end: newLog.kmEnd,
-                        km_diff: newLog.kmDiff,
-                        liters: newLog.liters,
-                        price: newLog.price,
-                        notes: newLog.notes
-                    }])
-                    .select();
-
-                if (!error && data && data[0]) {
-                    newLog.id = data[0].id;
-                    savedToCloud = true;
-                    setCloudStatus('online');
-                } else {
-                    console.error("Erro ao salvar log no Supabase:", error);
-                    setCloudStatus('offline', error?.code || 'Erro');
+            const vehSelect = document.getElementById('log-vehicle-select')?.value || '';
+            let resolvedVehicle = vehSelect;
+            if (vehSelect === '__NEW__') {
+                const newModel = (document.getElementById('log-custom-vehicle-model')?.value || '').trim();
+                const newPlate = (document.getElementById('log-custom-vehicle-plate')?.value || '').trim().toUpperCase();
+                if (!newModel && !newPlate) {
+                    showToast("Informe o modelo e/ou a placa do veículo.", true);
+                    return;
                 }
-            } catch (err) {
-                setCloudStatus('offline');
+                resolvedVehicle = newModel && newPlate
+                    ? `${newModel} - Placa: ${newPlate}`
+                    : (newModel || `Placa: ${newPlate}`);
+                registerCustomVehicle(resolvedVehicle);
             }
 
-            logs.unshift(newLog);
+            const rawDt = document.getElementById('log-datetime').value;
+            const isoDt = rawDt ? new Date(rawDt).toISOString() : new Date().toISOString();
+            const driver = document.getElementById('log-driver').value.trim();
+            const type = document.getElementById('log-type').value;
+            const destination = document.getElementById('trip-destination').value.trim();
+
+            const kmStartRaw = parseFloat(document.getElementById('log-km-start').value);
+            const kmEndRaw = parseFloat(document.getElementById('log-km-end').value);
+            const kmStart = !isNaN(kmStartRaw) ? kmStartRaw : null;
+            const kmEnd = !isNaN(kmEndRaw) ? kmEndRaw : null;
+
+            let kmDiff = null;
+            if (kmStart !== null && kmEnd !== null && kmEnd >= kmStart) {
+                kmDiff = Number((kmEnd - kmStart).toFixed(2));
+            } else if (totalTrackedDistanceKm > 0) {
+                kmDiff = Number(totalTrackedDistanceKm.toFixed(2));
+            }
+
+            const litersRaw = parseFloat(document.getElementById('log-liters').value);
+            const priceRaw = parseFloat(document.getElementById('log-price').value);
+            const liters = type === 'Abastecimento' && !isNaN(litersRaw) ? litersRaw : null;
+            const price = !isNaN(priceRaw) ? priceRaw : null;
+            const notes = document.getElementById('log-notes').value.trim();
+
+            const newEntry = {
+                datetime: isoDt,
+                driver,
+                vehicle: resolvedVehicle,
+                type,
+                destination,
+                kmStart,
+                kmEnd,
+                kmDiff,
+                liters,
+                price,
+                notes
+            };
+
+            if (sbClient) {
+                setCloudStatus('syncing');
+                try {
+                    const cloudPayload = {
+                        datetime: isoDt,
+                        driver,
+                        vehicle: resolvedVehicle,
+                        type,
+                        destination,
+                        km_start: kmStart,
+                        km_end: kmEnd,
+                        km_diff: kmDiff,
+                        liters,
+                        price,
+                        notes
+                    };
+
+                    let { data, error } = await sbClient.from('fleet_logs').insert(cloudPayload).select();
+                    if (error && (error.message?.includes('column') || error.code === '42703' || error.code === 'PGRST204')) {
+                        const fallbackPayload = {
+                            datetime: isoDt,
+                            driver,
+                            type,
+                            destination,
+                            km_start: kmStart,
+                            km_end: kmEnd,
+                            km_diff: kmDiff,
+                            liters,
+                            price,
+                            notes
+                        };
+                        const retry = await sbClient.from('fleet_logs').insert(fallbackPayload).select();
+                        data = retry.data;
+                        error = retry.error;
+                    }
+
+                    if (!error && data && data[0]) {
+                        newEntry.id = data[0].id;
+                        setCloudStatus('online');
+                    } else {
+                        console.error("Erro ao salvar log no Supabase:", error);
+                        setCloudStatus('offline', error?.code || 'Erro');
+                    }
+                } catch (err) {
+                    console.error("Exceção ao salvar log:", err);
+                    setCloudStatus('offline');
+                }
+            }
+
+            logs.unshift(newEntry);
             saveLogsToStorage();
             renderLogsTable();
             closeLogModal();
-            showToast(savedToCloud ? "Registro salvo no Supabase e localmente!" : "Salvo localmente (verifique tabela fleet_logs no Supabase).");
+            tripRouteDestination = "";
+            showToast("Registro salvo com sucesso!");
         }
 
         async function deleteLog(idx) {
-            if (confirm("Deseja excluir este registro?")) {
-                const targetLog = logs[idx];
-                if (targetLog && targetLog.id) {
-                    setCloudStatus('syncing');
-                    try {
-                        const { error } = await sbClient
-                            .from('fleet_logs')
-                            .delete()
-                            .eq('id', targetLog.id);
-                        setCloudStatus(error ? 'offline' : 'online');
-                    } catch (err) {
-                        setCloudStatus('offline');
-                    }
-                }
-                logs.splice(idx, 1);
-                saveLogsToStorage();
-                renderLogsTable();
-                showToast("Registro excluído.");
-            }
-        }
+            const target = logs[idx];
+            if (!target) return;
+            if (!confirm("Deseja realmente excluir este registro?")) return;
 
-        // --- IMPORTAÇÃO DE PLANILHA EXCEL (.XLSX) ---
-        function handleExcelImport(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = async function(e) {
+            if (sbClient && target.id !== undefined && target.id !== null) {
                 try {
-                    const data = new Uint8Array(e.target.result);
-                    const workbook = XLSX.read(data, { type: 'array' });
-                    const firstSheetName = workbook.SheetNames[0];
-                    const worksheet = workbook.Sheets[firstSheetName];
-                    const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+                    const { error } = await sbClient.from('fleet_logs').delete().eq('id', target.id);
+                    if (error) console.error("Erro ao excluir log no Supabase:", error);
+                } catch (e) {}
+            }
 
-                    if (!jsonData || jsonData.length === 0) {
-                        showToast("A planilha selecionada está vazia.", true);
-                        return;
-                    }
-
-                    const importedLocations = [];
-
-                    jsonData.forEach(row => {
-                        const getVal = (...keys) => {
-                            for (const k of keys) {
-                                const foundKey = Object.keys(row).find(rk => rk.trim().toLowerCase() === k.toLowerCase());
-                                if (foundKey && row[foundKey] !== undefined && row[foundKey] !== "") {
-                                    return String(row[foundKey]).trim();
-                                }
-                            }
-                            return "";
-                        };
-
-                        const secretaria = getVal("Secretaria", "SEC", "Departamento", "Pasta") || "GERAL";
-                        const name = getVal("Local", "Nome", "Unidade", "Prédio", "Ponto") || "Ponto Não Identificado";
-                        const address = getVal("Endereço", "Endereco", "Rua", "Logradouro", "Av") || "";
-                        const number = getVal("Número", "Numero", "Num", "Nº") || "SN";
-                        const neighborhood = getVal("Bairro", "Região", "Distrito") || "Mairiporã";
-                        const rawCep = getVal("CEP", "Cep");
-                        const phone = getVal("Telefone", "Tel", "Contato", "Fone") || "";
-                        const rawLat = getVal("Latitude", "Lat");
-                        const rawLng = getVal("Longitude", "Lng", "Lon");
-
-                        if (name || address) {
-                            importedLocations.push({
-                                secretaria: secretaria.toUpperCase(),
-                                name: name,
-                                address: address,
-                                number: number,
-                                neighborhood: neighborhood,
-                                cepFormatted: formatCep(rawCep),
-                                phone: phone,
-                                lat: rawLat && !isNaN(parseFloat(rawLat)) ? parseFloat(rawLat) : undefined,
-                                lng: rawLng && !isNaN(parseFloat(rawLng)) ? parseFloat(rawLng) : undefined,
-                                source: file.name
-                            });
-                        }
-                    });
-
-                    if (importedLocations.length === 0) {
-                        showToast("Nenhum ponto válido encontrado na planilha.", true);
-                        return;
-                    }
-
-                    const replaceAll = confirm(`Foram encontrados ${importedLocations.length} pontos na planilha.\n\nClique em OK para SUBSTITUIR toda a lista atual.\nClique em CANCELAR para APENAS ADICIONAR (mesclar) aos pontos existentes.`);
-
-                    if (replaceAll) {
-                        locations = importedLocations;
-                    } else {
-                        locations = [...locations, ...importedLocations];
-                    }
-
-                    await saveLocations();
-                    updatePointsBadge();
-                    updateCategoryFilterDropdown();
-                    populatePrefeituraDropdown();
-                    renderLocationsTable();
-                    showToast(`${importedLocations.length} pontos importados do Excel!`);
-                } catch (err) {
-                    showToast("Erro ao processar o arquivo Excel.", true);
-                } finally {
-                    event.target.value = "";
-                }
-            };
-            reader.readAsArrayBuffer(file);
+            logs.splice(idx, 1);
+            saveLogsToStorage();
+            renderLogsTable();
+            showToast("Registro excluído.");
         }
 
-        // --- EXPORTAÇÕES E BACKUP UNIFICADO ---
         function exportLogsToCSV() {
-            if (logs.length === 0) {
-                showToast("Não há registros no histórico para exportar.", true);
+            if (!logs.length) {
+                showToast("Nenhum registro no histórico para exportar.", true);
                 return;
             }
+            const headers = ["Data/Hora", "Motorista", "Veiculo", "Tipo", "Destino/Local", "Km Inicio", "Km Fim", "Km Rodado", "Litros", "Valor R$", "Media (Km/L)", "Observacoes"];
+            const lines = [headers.join(";")];
 
-            let csv = "Data/Hora;Motorista;Tipo;Destino;Km Inicial;Km Final;Km Rodado;Litros;Valor R$;Observacoes\n";
             logs.forEach(l => {
-                csv += `"${l.datetime}";"${l.driver}";"${l.type}";"${l.destination || ''}";"${l.kmStart || ''}";"${l.kmEnd || ''}";"${l.kmDiff || ''}";"${l.liters || ''}";"${l.price || ''}";"${l.notes || ''}"\n`;
+                const media = (l.liters && l.kmDiff) ? (Number(l.kmDiff) / Number(l.liters)).toFixed(2) : '';
+                const row = [
+                    l.datetime ? new Date(l.datetime).toLocaleString('pt-BR') : '',
+                    l.driver || '',
+                    l.vehicle || '',
+                    l.type || '',
+                    l.destination || '',
+                    l.kmStart ?? '',
+                    l.kmEnd ?? '',
+                    l.kmDiff ?? '',
+                    l.liters ?? '',
+                    l.price ?? '',
+                    media,
+                    l.notes || ''
+                ].map(v => `"${String(v).replace(/"/g, '""')}"`);
+                lines.push(row.join(";"));
             });
 
-            downloadFile("\ufeff" + csv, `Controle_Frota_Mairipora_${getDateTag()}.csv`, 'text/csv;charset=utf-8;');
-            showToast("CSV da frota exportado!");
+            downloadBlobFile("\uFEFF" + lines.join("\n"), "historico_frota_mairipora.csv", "text/csv;charset=utf-8;");
+            showToast("CSV do histórico exportado!");
         }
 
-        function exportLocationsCSV() {
-            if (locations.length === 0) {
-                showToast("Nenhuma localidade para exportar.", true);
+        // --- RELATÓRIO PDF DO HISTÓRICO ---
+        function openPrintReportModal() {
+            printPeriodMode = 'all';
+            printTypeFilter = '';
+            setPrintPeriodMode('all');
+            setPrintTypeFilter('');
+
+            const driverSel = document.getElementById('print-filter-driver');
+            const vehicleSel = document.getElementById('print-filter-vehicle');
+
+            const drivers = [...new Set(logs.map(l => l.driver).filter(Boolean))].sort();
+            const vehicles = [...new Set(logs.map(l => l.vehicle).filter(Boolean))].sort();
+
+            if (driverSel) {
+                driverSel.innerHTML = '<option value="">Todos os Motoristas</option>';
+                drivers.forEach(d => {
+                    const opt = document.createElement('option');
+                    opt.value = d;
+                    opt.textContent = d;
+                    driverSel.appendChild(opt);
+                });
+            }
+
+            if (vehicleSel) {
+                vehicleSel.innerHTML = '<option value="">Todos os Veículos</option>';
+                vehicles.forEach(v => {
+                    const opt = document.createElement('option');
+                    opt.value = v;
+                    opt.textContent = v;
+                    vehicleSel.appendChild(opt);
+                });
+            }
+
+            updatePrintFilterPreview();
+            document.getElementById('modal-print-report').classList.remove('hidden');
+        }
+
+        function closePrintReportModal() {
+            document.getElementById('modal-print-report').classList.add('hidden');
+        }
+
+        function setPrintPeriodMode(mode) {
+            printPeriodMode = mode;
+            ['all', 'days', 'months'].forEach(m => {
+                const btn = document.getElementById(`print-period-${m}`);
+                if (!btn) return;
+                btn.className = m === mode
+                    ? "py-2 px-2.5 rounded-xl text-xs font-semibold bg-brand-600 text-white border border-brand-500 transition min-h-[40px]"
+                    : "py-2 px-2.5 rounded-xl text-xs font-medium bg-gray-950 text-gray-300 hover:bg-gray-800 border border-gray-800 transition min-h-[40px]";
+            });
+            document.getElementById('print-days-box')?.classList.toggle('hidden', mode !== 'days');
+            document.getElementById('print-months-box')?.classList.toggle('hidden', mode !== 'months');
+            updatePrintFilterPreview();
+        }
+
+        function setPrintTypeFilter(typeVal) {
+            printTypeFilter = typeVal;
+            const hiddenSel = document.getElementById('print-filter-type');
+            if (hiddenSel) hiddenSel.value = typeVal;
+
+            const mapIds = [
+                { key: '', id: 'print-type-all' },
+                { key: 'Abastecimento', id: 'print-type-abastecimento' },
+                { key: 'Viagem', id: 'print-type-viagem' }
+            ];
+            mapIds.forEach(item => {
+                const btn = document.getElementById(item.id);
+                if (!btn) return;
+                btn.className = item.key === typeVal
+                    ? "py-2 px-2.5 rounded-xl text-xs font-semibold bg-amber-600 text-white border border-amber-500 transition min-h-[40px] flex items-center justify-center gap-1.5"
+                    : "py-2 px-2.5 rounded-xl text-xs font-medium bg-gray-950 text-gray-300 hover:bg-gray-800 border border-gray-800 transition min-h-[40px] flex items-center justify-center gap-1.5";
+            });
+            updatePrintFilterPreview();
+        }
+
+        function getFilteredPrintLogs() {
+            const driverFilter = document.getElementById('print-filter-driver')?.value || '';
+            const vehicleFilter = document.getElementById('print-filter-vehicle')?.value || '';
+            const dateStart = document.getElementById('print-date-start')?.value || '';
+            const dateEnd = document.getElementById('print-date-end')?.value || '';
+            const monthStart = document.getElementById('print-month-start')?.value || '';
+            const monthEnd = document.getElementById('print-month-end')?.value || '';
+
+            return logs.filter(l => {
+                if (printTypeFilter && l.type !== printTypeFilter) return false;
+                if (driverFilter && l.driver !== driverFilter) return false;
+                if (vehicleFilter && l.vehicle !== vehicleFilter) return false;
+
+                const d = l.datetime ? new Date(l.datetime) : null;
+                if (!d || isNaN(d.getTime())) return printPeriodMode === 'all';
+
+                const yyyy = d.getFullYear();
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                const dd = String(d.getDate()).padStart(2, '0');
+                const dayStr = `${yyyy}-${mm}-${dd}`;
+                const monthStr = `${yyyy}-${mm}`;
+
+                if (printPeriodMode === 'days') {
+                    if (dateStart && dayStr < dateStart) return false;
+                    if (dateEnd && dayStr > dateEnd) return false;
+                } else if (printPeriodMode === 'months') {
+                    if (monthStart && monthStr < monthStart) return false;
+                    if (monthEnd && monthStr > monthEnd) return false;
+                }
+                return true;
+            });
+        }
+
+        function updatePrintFilterPreview() {
+            const countEl = document.getElementById('print-preview-count');
+            if (!countEl) return;
+            const filtered = getFilteredPrintLogs();
+            countEl.textContent = `${filtered.length} registro${filtered.length === 1 ? '' : 's'}`;
+        }
+
+        function generatePrintablePdfReport(e) {
+            e.preventDefault();
+            const filtered = getFilteredPrintLogs();
+            if (!filtered.length) {
+                showToast("Nenhum registro corresponde aos filtros selecionados.", true);
                 return;
             }
-            const header = ['Secretaria_Pasta', 'Nome', 'Endereco', 'Numero', 'Bairro', 'CEP', 'Latitude', 'Longitude', 'Descricao', 'Origem'];
-            const rows = locations.map(l => [
-                `"${(l.secretaria || '').replace(/"/g, '""')}"`,
-                `"${(l.name || '').replace(/"/g, '""')}"`,
-                `"${(l.address || '').replace(/"/g, '""')}"`,
-                `"${(l.number || '').replace(/"/g, '""')}"`,
-                `"${(l.neighborhood || '').replace(/"/g, '""')}"`,
-                `"${(l.cepFormatted || '').replace(/"/g, '""')}"`,
-                l.lat !== undefined ? l.lat : '',
-                l.lng !== undefined ? l.lng : '',
-                `"${(l.description || '').replace(/"/g, '""')}"`,
-                `"${(l.source || '').replace(/"/g, '""')}"`
-            ].join(';'));
 
-            downloadFile('\ufeff' + [header.join(';'), ...rows].join('\n'), `Pontos_KMZ_Mairipora_${getDateTag()}.csv`, 'text/csv;charset=utf-8;');
-            showToast("Planilha CSV de localidades exportada!");
-        }
+            const totalKm = filtered.reduce((acc, l) => acc + (Number(l.kmDiff) || 0), 0);
+            const totalLiters = filtered.reduce((acc, l) => acc + (Number(l.liters) || 0), 0);
+            const totalValue = filtered.reduce((acc, l) => acc + (Number(l.price) || 0), 0);
 
-        function exportLocationsKML() {
-            const withCoords = locations.filter(l => l.lat !== undefined && l.lng !== undefined && !isNaN(l.lat) && !isNaN(l.lng));
-            if (withCoords.length === 0) {
-                showToast("Nenhum ponto possui coordenadas GPS (Latitude/Longitude) para gerar KML.", true);
+            const rowsHtml = filtered.map(l => {
+                const media = (l.liters && l.kmDiff) ? (Number(l.kmDiff) / Number(l.liters)).toFixed(2) : '--';
+                return `
+                    <tr>
+                        <td>${escapeHTML(l.datetime ? new Date(l.datetime).toLocaleString('pt-BR') : '--')}</td>
+                        <td>${escapeHTML(l.driver || '--')}</td>
+                        <td>${escapeHTML(l.vehicle || '--')}</td>
+                        <td>${escapeHTML(l.type || '--')}</td>
+                        <td>${escapeHTML(l.destination || '--')}</td>
+                        <td style="text-align:right;">${l.kmStart ?? '--'}</td>
+                        <td style="text-align:right;">${l.kmEnd ?? '--'}</td>
+                        <td style="text-align:right;">${l.kmDiff ?? '--'}</td>
+                        <td style="text-align:right;">${l.liters ?? '--'}</td>
+                        <td style="text-align:right;">${l.price ? 'R$ ' + Number(l.price).toFixed(2) : '--'}</td>
+                        <td style="text-align:center;">${media}</td>
+                    </tr>`;
+            }).join("");
+
+            const printWin = window.open("", "_blank");
+            if (!printWin) {
+                showToast("Permita pop-ups no navegador para gerar o PDF.", true);
                 return;
             }
 
-            const placemarks = withCoords.map(l => `
-    <Placemark>
-      <name>${escapeXML(l.name)}</name>
-      <description>${escapeXML(l.description || l.address || l.secretaria || '')}</description>
-      <Point>
-        <coordinates>${l.lng},${l.lat},0</coordinates>
-      </Point>
-    </Placemark>`).join('');
-
-            const kml = `<?xml version="1.0" encoding="UTF-8"?>
-<kml xmlns="http://www.opengis.net/kml/2.2">
-  <Document>
-    <name>Localidades Consolidadas Mairiporã</name>${placemarks}
-  </Document>
-</kml>`;
-
-            downloadFile(kml, `Localidades_Consolidadas_${getDateTag()}.kml`, 'application/vnd.google-earth.kml+xml');
-            showToast(`${withCoords.length} pontos exportados em KML!`);
+            printWin.document.write(`<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Relatório FleetControl Mairiporã</title>
+<style>
+  body { font-family: Arial, sans-serif; font-size: 11px; color: #111827; margin: 20px; }
+  h1 { font-size: 16px; margin-bottom: 4px; }
+  .meta { font-size: 11px; color: #4b5563; margin-bottom: 12px; }
+  .summary { display: flex; gap: 16px; margin-bottom: 14px; font-weight: bold; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 1px solid #d1d5db; padding: 6px; }
+  th { background: #f3f4f6; text-align: left; }
+</style>
+</head>
+<body>
+  <h1>FleetControl Mairiporã — Relatório de Viagens e Abastecimento</h1>
+  <div class="meta">Gerado em ${new Date().toLocaleString('pt-BR')} | Registros: ${filtered.length}</div>
+  <div class="summary">
+    <div>Total KM: ${totalKm.toFixed(2)} km</div>
+    <div>Total Litros: ${totalLiters.toFixed(2)} L</div>
+    <div>Total Valor: R$ ${totalValue.toFixed(2)}</div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Data / Hora</th><th>Motorista</th><th>Veículo</th><th>Tipo</th><th>Destino / Local</th>
+        <th>KM Início</th><th>KM Fim</th><th>KM Rodado</th><th>Litros</th><th>Valor</th><th>Média</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+  <script>window.onload = function() { window.print(); };<\/script>
+</body>
+</html>`);
+            printWin.document.close();
+            closePrintReportModal();
         }
 
-        function backupLocationsJSON() {
-            if (locations.length === 0) {
-                showToast("Não há localidades para exportar.", true);
+        // --- PESQUISA POR NOME DO LOCAL (AUTOCOMPLETE LOCAL/KMZ + BUSCA PRECISA) ---
+        let autocompleteDebounceTimer = null;
+
+        function getMatchingSavedPlaces(query, limit = 8) {
+            const q = (query || '').trim().toLowerCase();
+            if (!q) return [];
+            return locations
+                .map((loc, idx) => ({ loc, idx }))
+                .filter(({ loc }) =>
+                    (loc.name && loc.name.toLowerCase().includes(q)) ||
+                    (loc.secretaria && loc.secretaria.toLowerCase().includes(q)) ||
+                    (loc.address && loc.address.toLowerCase().includes(q)) ||
+                    (loc.neighborhood && loc.neighborhood.toLowerCase().includes(q)) ||
+                    (loc.description && loc.description.toLowerCase().includes(q))
+                )
+                .slice(0, limit);
+        }
+
+        function handlePlaceAutocomplete(role) {
+            const isOrigin = role === 'origin';
+            const inputEl = document.getElementById(isOrigin ? 'origin-custom-input' : 'calc-address');
+            const listEl = document.getElementById(isOrigin ? 'origin-autocomplete-list' : 'destination-autocomplete-list');
+            if (!inputEl || !listEl) return;
+
+            const query = inputEl.value.trim();
+            if (query.length < 2) {
+                listEl.classList.add('hidden');
+                listEl.innerHTML = '';
                 return;
             }
-            downloadFile(JSON.stringify(locations, null, 2), `Backup_Pontos_KMZ_${getDateTag()}.json`, 'application/json');
-            showToast("Backup JSON baixado!");
+
+            const matches = getMatchingSavedPlaces(query, 8);
+            listEl.innerHTML = '';
+
+            if (matches.length > 0) {
+                matches.forEach(({ loc, idx }) => {
+                    const hasCoords = loc.lat !== undefined && loc.lng !== undefined && !isNaN(loc.lat) && !isNaN(loc.lng);
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = "w-full text-left px-3 py-2 hover:bg-gray-800/80 transition flex items-center justify-between gap-2 text-xs cursor-pointer";
+                    btn.onclick = () => selectAutocompleteSavedPlace(role, idx);
+                    btn.innerHTML = `
+                        <div class="min-w-0">
+                            <p class="font-semibold text-white truncate">${escapeHTML(loc.name)}</p>
+                            <p class="text-[11px] text-gray-400 truncate">${escapeHTML(loc.secretaria || '')}${loc.address ? ' • ' + escapeHTML(loc.address) : ''}</p>
+                        </div>
+                        <span class="text-[10px] font-mono shrink-0 px-2 py-0.5 rounded ${hasCoords ? 'bg-emerald-500/15 text-emerald-300' : 'bg-brand-500/15 text-brand-300'}">${hasCoords ? 'GPS' : 'Endereço'}</span>
+                    `;
+                    listEl.appendChild(btn);
+                });
+            }
+
+            const webBtn = document.createElement('button');
+            webBtn.type = 'button';
+            webBtn.className = "w-full text-left px-3 py-2.5 bg-gray-950/80 hover:bg-brand-500/10 transition text-xs text-brand-300 font-semibold flex items-center gap-2 cursor-pointer";
+            webBtn.onclick = () => {
+                listEl.classList.add('hidden');
+                searchAndPickPlace(role);
+            };
+            webBtn.innerHTML = `<i class="fa-solid fa-globe text-brand-400"></i> <span>Pesquisar "${escapeHTML(query)}" no mapa de Mairiporã...</span>`;
+            listEl.appendChild(webBtn);
+
+            listEl.classList.remove('hidden');
+
+            clearTimeout(autocompleteDebounceTimer);
+            autocompleteDebounceTimer = setTimeout(async () => {
+                if (inputEl.value.trim() !== query) return;
+                const geoMatches = await geocodeAddressCandidates(`${cleanAddressString(query)}, Mairiporã, SP`);
+                if (!geoMatches.length || inputEl.value.trim() !== query) return;
+                geoMatches.slice(0, 4).forEach(cand => {
+                    const gBtn = document.createElement('button');
+                    gBtn.type = 'button';
+                    gBtn.className = "w-full text-left px-3 py-2 hover:bg-gray-800/80 transition flex items-start gap-2 text-xs cursor-pointer";
+                    gBtn.onclick = () => {
+                        listEl.classList.add('hidden');
+                        if (isOrigin) {
+                            inputEl.value = cand.displayName.split(',')[0];
+                            updateActiveOrigin({
+                                name: cand.displayName,
+                                shortName: cand.displayName.split(',')[0],
+                                lat: cand.lat,
+                                lng: cand.lon
+                            }, "Local Pesquisado");
+                        } else {
+                            inputEl.value = cand.displayName.split(',')[0];
+                            renderRouteOnMap(cand.lat, cand.lon, cand.displayName);
+                        }
+                    };
+                    gBtn.innerHTML = `
+                        <i class="fa-solid fa-location-dot text-emerald-400 mt-0.5 shrink-0"></i>
+                        <div class="min-w-0">
+                            <p class="font-medium text-gray-100 truncate">${escapeHTML(cand.displayName.split(',')[0])}</p>
+                            <p class="text-[10px] text-gray-400 truncate">${escapeHTML(cand.displayName)}</p>
+                        </div>
+                    `;
+                    listEl.appendChild(gBtn);
+                });
+            }, 450);
         }
 
-        async function restoreLocationsJSON(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            try {
-                const data = JSON.parse(await file.text());
-                if (!Array.isArray(data)) throw new Error('Formato inválido');
-                const normalized = data.map(item => ({
-                    secretaria: (item.secretaria || item.category || 'KMZ').toUpperCase(),
-                    name: item.name || 'Ponto Importado',
-                    address: item.address || item.description || '',
-                    number: item.number || 'SN',
-                    neighborhood: item.neighborhood || 'Mairiporã',
-                    cepFormatted: item.cepFormatted || '07600-000',
-                    phone: item.phone || '',
-                    lat: item.lat !== undefined ? parseFloat(item.lat) : undefined,
-                    lng: item.lng !== undefined ? parseFloat(item.lng) : undefined,
-                    description: item.description || '',
-                    source: item.source || 'Backup JSON'
-                }));
-                locations = normalized;
-                await saveLocations();
-                updatePointsBadge();
-                updateCategoryFilterDropdown();
-                populatePrefeituraDropdown();
-                renderLocationsTable();
-                showToast(`${locations.length} localidades restauradas do backup!`);
-            } catch (err) {
-                showToast("Arquivo JSON inválido.", true);
-            } finally {
-                event.target.value = "";
+        function selectAutocompleteSavedPlace(role, idx) {
+            const loc = locations[idx];
+            if (!loc) return;
+            const isOrigin = role === 'origin';
+            const listEl = document.getElementById(isOrigin ? 'origin-autocomplete-list' : 'destination-autocomplete-list');
+            if (listEl) listEl.classList.add('hidden');
+
+            const hasCoords = loc.lat !== undefined && loc.lng !== undefined && !isNaN(loc.lat) && !isNaN(loc.lng);
+
+            if (isOrigin) {
+                const inputEl = document.getElementById('origin-custom-input');
+                if (inputEl) inputEl.value = loc.name;
+                if (hasCoords) {
+                    updateActiveOrigin({
+                        name: `${loc.name} (${loc.secretaria})`,
+                        shortName: loc.name,
+                        lat: parseFloat(loc.lat),
+                        lng: parseFloat(loc.lng)
+                    }, "Ponto Salvo");
+                } else {
+                    resolveCustomOrigin();
+                }
+            } else {
+                const selectEl = document.getElementById('calc-select');
+                const inputEl = document.getElementById('calc-address');
+                if (selectEl) selectEl.value = String(idx);
+                if (inputEl) {
+                    inputEl.value = hasCoords
+                        ? `${loc.name} (${loc.lat}, ${loc.lng})`
+                        : `${loc.name}, ${loc.address || ''}, ${loc.number || ''}`;
+                }
+                activeDestination = {
+                    name: `${loc.name} (${loc.secretaria})`,
+                    shortName: loc.name,
+                    lat: hasCoords ? parseFloat(loc.lat) : undefined,
+                    lng: hasCoords ? parseFloat(loc.lng) : undefined,
+                    distanceKm: null,
+                    durationMin: null
+                };
+                updateLiveRouteSummaryUI(currentPosition?.lat, currentPosition?.lng);
+                calculateDistance();
             }
         }
 
-        function downloadFile(content, filename, mimeType) {
-            const blob = new Blob([content], { type: mimeType });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
+        async function searchAndPickPlace(role) {
+            const isOrigin = role === 'origin';
+            const inputEl = document.getElementById(isOrigin ? 'origin-custom-input' : 'calc-address');
+            const listEl = document.getElementById(isOrigin ? 'origin-autocomplete-list' : 'destination-autocomplete-list');
+            if (listEl) listEl.classList.add('hidden');
+
+            const query = (inputEl?.value || '').trim();
+            if (!query) {
+                showGpsError(`<p>Digite o nome do local, rua ou ponto de ${isOrigin ? 'partida' : 'destino'} para pesquisar.</p>`);
+                return;
+            }
+
+            const savedMatches = getMatchingSavedPlaces(query, 8).map(({ loc }) => {
+                const hasCoords = loc.lat !== undefined && loc.lng !== undefined && !isNaN(loc.lat) && !isNaN(loc.lng);
+                return {
+                    lat: hasCoords ? parseFloat(loc.lat) : null,
+                    lon: hasCoords ? parseFloat(loc.lng) : null,
+                    displayName: `${loc.name} — ${loc.secretaria}${loc.address ? ' (' + loc.address + (loc.number && loc.number !== 'SN' ? ', ' + loc.number : '') + ')' : ''}`,
+                    savedLoc: loc
+                };
+            });
+
+            const geoMatches = await geocodeAddressCandidates(`${cleanAddressString(query)}, Mairiporã, SP`);
+            const combined = [...savedMatches, ...geoMatches];
+
+            if (combined.length === 0) {
+                showGpsError(`<p>Nenhum local encontrado para "<strong>${escapeHTML(query)}</strong>" em Mairiporã.</p>`);
+                return;
+            }
+
+            const listDiv = document.getElementById('address-candidates-list');
+            const titleEl = document.getElementById('address-picker-title');
+            const subtitleEl = document.getElementById('address-picker-subtitle');
+            listDiv.innerHTML = '';
+
+            titleEl.innerHTML = isOrigin
+                ? `<i class="fa-solid fa-circle-dot text-emerald-400"></i> Escolha o Local de Partida`
+                : `<i class="fa-solid fa-flag-checkered text-brand-400"></i> Escolha o Local de Destino`;
+            subtitleEl.innerText = `Resultados para "${query}": clique na opção correta:`;
+
+            combined.forEach(cand => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = "w-full text-left p-3 bg-gray-950 hover:bg-brand-500/10 hover:border-brand-500/40 border border-gray-800 rounded-xl transition space-y-1 group cursor-pointer";
+                btn.onclick = async () => {
+                    closeAddressPickerModal();
+                    if (cand.lat !== null && cand.lon !== null && !isNaN(cand.lat) && !isNaN(cand.lon)) {
+                        if (isOrigin) {
+                            if (inputEl) inputEl.value = cand.displayName.split('—')[0].split(',')[0].trim();
+                            updateActiveOrigin({
+                                name: cand.displayName,
+                                shortName: cand.displayName.split('—')[0].split(',')[0].trim(),
+                                lat: cand.lat,
+                                lng: cand.lon
+                            }, "Local Confirmado");
+                        } else {
+                            if (inputEl) inputEl.value = cand.displayName.split('—')[0].split(',')[0].trim();
+                            await renderRouteOnMap(cand.lat, cand.lon, cand.displayName);
+                        }
+                    } else if (cand.savedLoc) {
+                        const resolved = await searchLocationCandidates(cand.savedLoc, "");
+                        if (resolved.length > 0) {
+                            if (isOrigin) {
+                                updateActiveOrigin({
+                                    name: cand.displayName,
+                                    shortName: cand.savedLoc.name,
+                                    lat: resolved[0].lat,
+                                    lng: resolved[0].lon
+                                }, "Local Confirmado");
+                            } else {
+                                await renderRouteOnMap(resolved[0].lat, resolved[0].lon, cand.displayName);
+                            }
+                        } else {
+                            showGpsError("<p>Não foi possível obter a coordenada deste ponto salvo.</p>");
+                        }
+                    }
+                };
+
+                const titleTxt = escapeHTML(cand.displayName.split('—')[0].split(',')[0].trim());
+                const subTxt = escapeHTML(cand.displayName);
+                btn.innerHTML = `
+                    <div class="flex items-start gap-2.5">
+                        <div class="p-2 ${isOrigin ? 'bg-emerald-500/10 text-emerald-400' : 'bg-brand-500/10 text-brand-400'} rounded-lg mt-0.5">
+                            <i class="fa-solid fa-location-dot"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold text-gray-200 group-hover:text-brand-400 transition">${titleTxt}</p>
+                            <p class="text-[11px] text-gray-400 leading-relaxed">${subTxt}</p>
+                        </div>
+                    </div>
+                `;
+                listDiv.appendChild(btn);
+            });
+
+            document.getElementById('modal-address-picker').classList.remove('hidden');
         }
 
-        function getDateTag() {
-            return new Date().toISOString().slice(0, 10);
-        }
+        document.addEventListener('click', (e) => {
+            const oBox = document.getElementById('origin-custom-box');
+            const oList = document.getElementById('origin-autocomplete-list');
+            if (oBox && oList && !oBox.contains(e.target)) {
+                oList.classList.add('hidden');
+            }
+            const dInput = document.getElementById('calc-address');
+            const dList = document.getElementById('destination-autocomplete-list');
+            if (dList && dInput && !dInput.parentElement.parentElement.contains(e.target)) {
+                dList.classList.add('hidden');
+            }
+        });
 
-        function escapeHTML(str) {
-            return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-        }
-
-        function escapeXML(str) {
-            return escapeHTML(str).replace(/'/g, '&apos;');
-        }
     </script>
 </body>
 </html>
